@@ -61,7 +61,7 @@ window.DINDE = {
   //            voit   = la description affichée ;
   //            objets = ce qui est dessiné : [emoji ou dessin spécial, position]
   //            positions : "main", "tete", "visage", "torse", "pieds"
-  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_ECLAIR, TSHIRT_CELINE
+  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_ECLAIR, TSHIRT_CELINE, TSHIRT_MARSEILLE
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
@@ -94,7 +94,7 @@ window.DINDE = {
       trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine à 19 h…",
       secret: "D'après tes comptes, c'est toi qui as mangé la moitié des chocolats du sapin." },
     { nom: "Lia", titre: "la reine du volley, Marseillaise pur jus",
-      cam: { voit: "un ballon de volley sous le bras", objets: [["🏐", "main"]] },
+      cam: { voit: "un ballon de volley et un t-shirt « C'est Marseille BB ! »", objets: [["TSHIRT_MARSEILLE", "torse"], ["🏐", "main"]] },
       trace: "Quelqu'un s'est exclamé « Peuchère ! » près de la cuisine, avec un accent qui chante…",
       secret: "Tu as cassé une boule du sapin en faisant une manchette. Elle est cachée sous le canapé." },
     { nom: "Benoit", titre: "le geek du Bois Rouelle",

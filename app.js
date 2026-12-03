@@ -378,11 +378,12 @@ function camera() {
         g.fillStyle = '#f2f2f2'; g.beginPath(); g.roundRect ? g.roundRect(6 * u, 26 * u, 88 * u, 44 * u, 12 * u) : g.rect(6 * u, 26 * u, 88 * u, 44 * u); g.fill();
         g.fillStyle = '#4fc3f7'; g.fillRect(14 * u, 36 * u, 72 * u, 10 * u);
         g.fillStyle = '#9aa'; g.fillRect(0, 40 * u, 8 * u, 10 * u); g.fillRect(92 * u, 40 * u, 8 * u, 10 * u);
-      } else if (what === 'TSHIRT_ECLAIR' || what === 'TSHIRT_CELINE') {   // un t-shirt
-        g.fillStyle = what === 'TSHIRT_ECLAIR' ? '#f6d32d' : '#f7a8c8';
+      } else if (what.startsWith('TSHIRT')) {   // un t-shirt
+        g.fillStyle = { TSHIRT_ECLAIR: '#f6d32d', TSHIRT_CELINE: '#f7a8c8', TSHIRT_MARSEILLE: '#f4f8ff' }[what] || '#ddd';
         g.beginPath(); g.moveTo(30 * u, 6 * u); g.lineTo(70 * u, 6 * u); g.lineTo(98 * u, 24 * u); g.lineTo(86 * u, 42 * u); g.lineTo(76 * u, 36 * u);
         g.lineTo(76 * u, 96 * u); g.lineTo(24 * u, 96 * u); g.lineTo(24 * u, 36 * u); g.lineTo(14 * u, 42 * u); g.lineTo(2 * u, 24 * u); g.closePath(); g.fill();
         if (what === 'TSHIRT_ECLAIR') { g.fillStyle = '#3a2a10'; g.beginPath(); [[56, 30], [38, 60], [50, 60], [42, 86], [64, 52], [52, 52], [60, 30]].forEach(([x, y], i) => i ? g.lineTo(x * u, y * u) : g.moveTo(x * u, y * u)); g.closePath(); g.fill(); }
+        else if (what === 'TSHIRT_MARSEILLE') { g.fillStyle = '#2f9fe0'; g.fillRect(24 * u, 40 * u, 52 * u, 6 * u); g.textAlign = 'center'; g.font = `bold ${11 * u}px sans-serif`; g.fillText("C'EST", 50 * u, 60 * u); g.font = `bold ${11.5 * u}px sans-serif`; g.fillText('MARSEILLE', 50 * u, 74 * u); g.font = `bold ${14 * u}px sans-serif`; g.fillText('BB !', 50 * u, 90 * u); }
         else { g.fillStyle = '#8b1e2d'; g.font = `bold ${13 * u}px Georgia, serif`; g.textAlign = 'center'; g.fillText('CÉLINE', 50 * u, 50 * u); g.font = `${20 * u}px serif`; g.fillText('♥', 50 * u, 72 * u); }
       } else if (what === 'SOMBRERO') {    // un grand chapeau mexicain
         g.fillStyle = '#d9b46a';
@@ -394,13 +395,13 @@ function camera() {
       }
       c.imageSmoothingEnabled = false; c.globalAlpha = 0.92; c.drawImage(o, x - size / 2, y - size / 2, size, size); c.globalAlpha = 1;
     };
-    const POS = { torse: [170, 322, 88], pieds: [170, 418, 78], visage: [170, 254, 56], tete: [170, 216, 92], main: [226, 318, 58] };
+    const POS = { torse: [170, 326, 100], pieds: [170, 418, 78], visage: [170, 254, 56], tete: [170, 216, 92], main: [236, 322, 56] };
     const ORDRE = ['torse', 'pieds', 'visage', 'tete', 'main'];
     C.cam.objets.slice().sort((a, b) => ORDRE.indexOf(a[1]) - ORDRE.indexOf(b[1])).forEach(([what, where]) => {
       const P = POS[where] || POS.main;
-      pix(what, P[0], P[1], P[2], t === 1 ? 3 : t === 2 ? 8 : 64);
+      pix(what, P[0], P[1], P[2], t === 1 ? 3 : t === 2 ? 8 : 160);
     });
-    pix('🦃', 112, 318, 62, t === 1 ? 7 : 12);
+    pix('🦃', 100, 322, 58, t === 1 ? 7 : 12);
   };
   img.src = `bg/${G.cachette.fond}.jpg`;
 }
