@@ -61,7 +61,7 @@ window.DINDE = {
   //            voit   = la description affichée ;
   //            objets = ce qui est dessiné : [emoji ou dessin spécial, position]
   //            positions : "main", "tete", "visage", "torse", "pieds"
-  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_FRANCE, TSHIRT_CELINE, TSHIRT_MARSEILLE
+  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_FRANCE, TSHIRT_CELINE, TSHIRT_MARSEILLE, TSHIRT_AMOURS
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
@@ -82,7 +82,7 @@ window.DINDE = {
       trace: "Quelqu'un a entendu crier « Golazo ! » tout près de la cuisine…",
       secret: "Tu as échangé ta meilleure carte contre… un bonbon. Tu le regrettes amèrement." },
     { nom: "Esther", titre: "la paysagiste cinéphile, grande fan de Pialat",
-      cam: { voit: "des bottes en plastique et une truelle à la main", objets: [["BOTTES", "pieds"], ["TRUELLE", "main"]] },
+      cam: { voit: "des bottes en plastique et un t-shirt « À nos amours »", objets: [["TSHIRT_AMOURS", "torse"], ["BOTTES", "pieds"]] },
       trace: "Des traces de terre de jardin ont été retrouvées devant le four…",
       secret: "Tu as taillé le rosier du jardin sans demander la permission à personne." },
     { nom: "Charles", titre: "le documentariste au cœur mexicain",

@@ -379,12 +379,13 @@ function camera() {
         g.fillStyle = '#4fc3f7'; g.fillRect(14 * u, 36 * u, 72 * u, 10 * u);
         g.fillStyle = '#9aa'; g.fillRect(0, 40 * u, 8 * u, 10 * u); g.fillRect(92 * u, 40 * u, 8 * u, 10 * u);
       } else if (what.startsWith('TSHIRT')) {   // un t-shirt
-        g.fillStyle = { TSHIRT_FRANCE: '#1f3a8a', TSHIRT_CELINE: '#f7a8c8', TSHIRT_MARSEILLE: '#f4f8ff' }[what] || '#ddd';
+        g.fillStyle = { TSHIRT_FRANCE: '#1f3a8a', TSHIRT_CELINE: '#f7a8c8', TSHIRT_MARSEILLE: '#f4f8ff', TSHIRT_AMOURS: '#fbf3e4' }[what] || '#ddd';
         g.beginPath(); g.moveTo(30 * u, 6 * u); g.lineTo(70 * u, 6 * u); g.lineTo(98 * u, 24 * u); g.lineTo(86 * u, 42 * u); g.lineTo(76 * u, 36 * u);
         g.lineTo(76 * u, 96 * u); g.lineTo(24 * u, 96 * u); g.lineTo(24 * u, 36 * u); g.lineTo(14 * u, 42 * u); g.lineTo(2 * u, 24 * u); g.closePath(); g.fill();
         if (what === 'TSHIRT_FRANCE') {   // maillot bleu, col tricolore, numéro 10
           g.fillStyle = '#fff'; g.fillRect(40 * u, 6 * u, 7 * u, 8 * u); g.fillStyle = '#e63946'; g.fillRect(53 * u, 6 * u, 7 * u, 8 * u); g.fillStyle = '#9bb4ff'; g.fillRect(47 * u, 6 * u, 6 * u, 8 * u);
           g.fillStyle = '#fff'; g.font = `bold ${34 * u}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('10', 50 * u, 62 * u); }
+        else if (what === 'TSHIRT_AMOURS') { g.fillStyle = '#c0392b'; g.textAlign = 'center'; g.font = `italic bold ${14 * u}px Georgia, serif`; g.fillText('À nos', 50 * u, 56 * u); g.fillText('amours', 50 * u, 72 * u); g.font = `${16 * u}px serif`; g.fillText('♥', 50 * u, 90 * u); }
         else if (what === 'TSHIRT_MARSEILLE') { g.fillStyle = '#2f9fe0'; g.fillRect(24 * u, 40 * u, 52 * u, 6 * u); g.textAlign = 'center'; g.font = `bold ${11 * u}px sans-serif`; g.fillText("C'EST", 50 * u, 60 * u); g.font = `bold ${11.5 * u}px sans-serif`; g.fillText('MARSEILLE', 50 * u, 74 * u); g.font = `bold ${14 * u}px sans-serif`; g.fillText('BB !', 50 * u, 90 * u); }
         else { g.fillStyle = '#8b1e2d'; g.font = `bold ${13 * u}px Georgia, serif`; g.textAlign = 'center'; g.fillText('CÉLINE', 50 * u, 50 * u); g.font = `${20 * u}px serif`; g.fillText('♥', 50 * u, 72 * u); }
       } else if (what === 'SOMBRERO') {    // un grand chapeau mexicain
