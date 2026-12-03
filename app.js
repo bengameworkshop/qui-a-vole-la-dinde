@@ -1,0 +1,478 @@
+(() => {
+'use strict';
+
+const D = window.DINDE || {};
+const app = document.getElementById('app');
+const fx = document.getElementById('fx');
+const params = new URLSearchParams(location.search);
+
+/* ---------------- Stockage (préfixe propre à cette appli) ---------------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('dinde:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dinde:' + k, JSON.stringify(v)); } catch (e) {} },
+  clear() { try { Object.keys(localStorage).filter(k => k.startsWith('dinde:')).forEach(k => localStorage.removeItem(k)); } catch (e) {} },
+};
+if (params.has('reset')) LS.clear();
+if (params.get('test') === '0') LS.set('test', false); else if (params.has('test')) LS.set('test', true);
+const TEST = LS.get('test', false);
+if (params.has('partie')) LS.set('partie', params.get('partie'));
+if (params.has('joueur')) { const j = (D.joueurs || []).find(x => norm(x.nom) === norm(params.get('joueur'))); if (j) LS.set('joueur', j.nom); }
+if (params.has('tour') && LS.get('partie', null)) LS.set('tour:' + norm(LS.get('partie')), Math.max(1, Math.min(3, +params.get('tour') || 1)));
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ---------------- Utilitaires ---------------- */
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rand = (a, b) => a + Math.random() * (b - a);
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+function hashStr(str) { let h = 2166136261; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr, R) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const list = names => names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1];
+
+/* ---------------- Sons ---------------- */
+let MUTED = LS.get('mute', false), actx = null;
+function ac() { if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+function tone(f, dur = 0.15, type = 'sine', vol = 0.2, when = 0) {
+  if (MUTED) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur = 0.12, vol = 0.25, freq = 2000, when = 0) {
+  if (MUTED) return; const a = ac(); if (!a) return;
+  const n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + when);
+}
+const sfx = {
+  pop() { tone(620, 0.08, 'triangle', 0.2); tone(930, 0.12, 'triangle', 0.16, 0.05); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.15, i * 0.09)); },
+  nope() { tone(200, 0.18, 'sawtooth', 0.08); tone(150, 0.3, 'sawtooth', 0.08, 0.14); },
+  gloups() { tone(220, 0.4, 'sine', 0.2); tone(196, 0.4, 'sine', 0.18, 0.35); tone(147, 0.9, 'sine', 0.2, 0.7); },   // « dun dun duuun »
+  gobble() { for (let i = 0; i < 5; i++) tone(700 - i * 60, 0.06, 'square', 0.06, i * 0.07); },  // glouglou de dinde
+  roll(sec = 2.4) { for (let t = 0; t < sec; t += 0.06) noise(0.05, 0.12 + t / sec * 0.25, 180, t); },
+};
+(function muteButton() {
+  const b = document.createElement('button'); b.className = 'mute';
+  const paint = () => { b.textContent = MUTED ? '🔇' : '🔊'; }; paint();
+  b.onclick = () => { MUTED = !MUTED; LS.set('mute', MUTED); paint(); };
+  document.body.appendChild(b);
+})();
+
+/* ---------------- Ambiance : neige, décors, profondeur ---------------- */
+(function snow() {
+  const el = document.getElementById('snow');
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement('i'); f.className = 'flake'; f.textContent = Math.random() < 0.3 ? '❄' : '•';
+    f.style.cssText = `left:${rand(0, 100)}%;font-size:${rand(6, 16)}px;animation-duration:${rand(9, 18)}s;animation-delay:${-rand(0, 18)}s;--dx:${rand(-40, 40)}px;opacity:${rand(.3, .8)}`;
+    el.appendChild(f);
+  }
+})();
+const BG = document.getElementById('bg'); let currentScene = null;
+function setScene(name, cam) {
+  if (!name || name === currentScene) return; currentScene = name;
+  const l = document.createElement('div'); l.className = 'bg-layer' + (cam ? ' ' + cam : ''); l.style.backgroundImage = `url(bg/${name}.jpg)`;
+  BG.appendChild(l); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.add('on')));
+  setTimeout(() => { while (BG.children.length > 1) BG.firstElementChild.remove(); }, 1300);
+}
+const ROOT = document.documentElement;
+function tilt(x, y) { x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); ROOT.style.setProperty('--tx', (x * 14) + 'px'); ROOT.style.setProperty('--ty', (y * 10) + 'px'); }
+let tiltOn = false;
+function enableTilt() {
+  if (tiltOn) return;
+  const go = () => { tiltOn = true; addEventListener('deviceorientation', e => tilt((e.gamma || 0) / 25, ((e.beta || 50) - 50) / 25)); };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') go(); }).catch(() => {});
+  else go();
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
+
+const COLORS = ['#e2b35a', '#fbf3e4', '#ff6b6b', '#7ed6a5', '#8fb8ff'];
+function burst(el, n = 20) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), a = rand(0, 6.3), d = rand(60, 170); s.className = 'spark';
+    s.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;background:${COLORS[i % 5]}`;
+    fx.appendChild(s); setTimeout(() => s.remove(), 900);
+  }
+}
+function confetti(n = 100) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.cssText = `left:${rand(0, 100)}vw;background:${COLORS[i % 5]};animation-duration:${rand(2.4, 4.6)}s;animation-delay:${rand(0, .7)}s;--dx:${rand(-80, 80)}px;--r:${rand(-720, 720)}deg`;
+    fx.appendChild(c); setTimeout(() => c.remove(), 5600);
+  }
+}
+
+/* ---------------- Écrans ---------------- */
+let cleanups = [];
+const onCleanup = fn => cleanups.push(fn);
+function screen(html, cls = '') {
+  cleanups.forEach(f => { try { f(); } catch (e) {} }); cleanups = [];
+  app.innerHTML = `<section class="screen ${cls}">${html}</section>`;
+  app.scrollTop = 0;
+  return app.firstElementChild;
+}
+function leave(cb, delay = 0) { setTimeout(() => { const s = app.firstElementChild; if (s) s.classList.add('out'); setTimeout(cb, 300); }, delay); }
+
+/* ================= LE TIRAGE DE LA PARTIE =================
+   Tout est calculé à partir du « code de partie » : tous les téléphones qui tapent
+   le même code obtiennent exactement le même coupable, les mêmes alibis, etc.     */
+function setup(partie) {
+  const R = rng(hashStr('dinde|' + norm(partie)));
+  const P = (D.joueurs || []).map(j => j.nom);
+  const order = shuffle(P, R);
+  const culprit = order[0], faux = order[1], lone = order[2];
+  const lieux = shuffle(D.lieux.map((_, i) => i), R);
+  const where = { [lone]: lieux[0], [culprit]: lieux[0] };   // l'alibi (faux) du coupable : avec la personne seule
+  const groups = [[faux], [], []];
+  order.slice(3).forEach((n, i) => groups[i % 3].push(n));
+  groups.forEach((g, gi) => g.forEach(n => { where[n] = lieux[1 + gi]; }));
+  const cachette = D.cachettes[Math.floor(R() * D.cachettes.length)];
+  const cleared = shuffle(order.slice(3), R).slice(0, 4);
+  const pick = (k, excl = []) => shuffle(P.filter(n => !excl.includes(n)), R).slice(0, k);
+  const C = D.joueurs.find(j => j.nom === culprit);
+  const rumors = {
+    1: [{ txt: `${cap(D.bebe)} aurait été vue avec de la sauce plein les joues et une plume dans les cheveux…`, to: pick(3) },
+        { txt: `Vers 19 h 10, quelqu'un a aperçu une silhouette filer du côté ${zoneDe(cachette.zone)}, avec un gros paquet sous le bras…`, to: pick(2) }],
+    2: [{ txt: C.trace, to: pick(3, [culprit]) },
+        { txt: `Il paraît que ${faux} a disparu un bon moment vers 19 h… Très louche !`, to: pick(3, [faux]) }],
+    3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
+        { txt: `Quelqu'un est formel : à 19 h, le voleur avait sur lui ${C.cam[1]}.`, to: pick(2, [culprit]) }],
+  };
+  const missions = {}; shuffle(D.missions, R).forEach((m, i) => { const n = order[i + 1]; if (n) missions[n] = m; });
+  return { culprit, faux, lone, where, groups, cachette, cleared, rumors, missions };
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function zoneDe(z) { return ({ COUR: 'de la cour', GRENIER: 'du grenier', CABANON: 'du cabanon au fond du jardin', 'ENTRÉE': "de l'entrée", GRANGE: 'de la grange', 'PRÉ': 'du pré', SALON: 'du salon', JARDIN: 'du jardin' })[z] || 'de dehors'; }
+const TOURS = { 1: "L'apéro 🥂", 2: 'Le plat 🍽️', 3: 'Le dessert 🍰' };
+
+/* ---------------- État de l'appareil ---------------- */
+const me = () => (D.joueurs || []).find(j => j.nom === LS.get('joueur', null)) || null;
+const partie = () => LS.get('partie', null);
+const tourKey = () => 'tour:' + norm(partie());
+const tour = () => LS.get(tourKey(), 1);
+const found = nom => LS.get('codes:' + norm(partie()) + ':' + nom, []);
+
+function start() {
+  if (!me()) return nameScreen();
+  if (!partie()) return partieScreen();
+  if (!LS.get('intro:' + norm(partie()) + ':' + me().nom, false)) return intro();
+  hub();
+}
+
+/* --- Qui es-tu ? --- */
+function nameScreen() {
+  setScene('maison');
+  const s = screen(`
+    <div class="place">Noël au Bois Rouelle</div>
+    <h1>Qui a volé<br>la dinde ? 🦃</h1>
+    <div class="hint">Une enquête en famille.<br>D'abord… qui es-tu ?</div>
+    <div class="pick">${D.joueurs.map((j, i) => `<button class="btn ghost" data-i="${i}">${esc(j.nom)}</button>`).join('')}</div>`);
+  s.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    ac(); sfx.pop(); enableTilt(); LS.set('joueur', D.joueurs[+b.dataset.i].nom); leave(start);
+  });
+}
+
+/* --- Le code de partie --- */
+function partieScreen() {
+  setScene('maison');
+  const s = screen(`
+    <h1>🎲 Code<br>de la partie</h1>
+    <div class="hint">Le meneur annonce un mot à voix haute<br>(par exemple <b>MARRON</b>).<br>Tout le monde tape <b>exactement le même</b>.</div>
+    <div class="tag"><input id="code" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="MARRON" enterkeyhint="go"></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="ok">C'est parti ! 🔍</button>
+    <button class="link" id="back">← Ce n'est pas moi (${esc(me().nom)})</button>`);
+  const inp = s.querySelector('#code');
+  const go = () => {
+    ac(); const v = norm(inp.value);
+    if (v.length < 3) { s.querySelector('#err').textContent = 'Au moins 3 lettres 🙂'; sfx.nope(); return; }
+    LS.set('partie', v); sfx.win(); leave(start);
+  };
+  s.querySelector('#ok').onclick = go;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  s.querySelector('#back').onclick = () => { LS.set('joueur', null); leave(start); };
+}
+
+/* --- Intro : le vol --- */
+function intro() {
+  const shots = [
+    ['maison2', 'cam-door', '24 décembre, 19 h.<br>Au Bois Rouelle, tout le monde<br>se prépare pour le réveillon…'],
+    ['grange', 'cam-zoom', 'Dans la cuisine, la dinde aux marrons<br>dorait tranquillement au four…'],
+    ['boites', 'cam-pan', '… mais à 19 h 15, quand on est<br>venu la chercher…'],
+  ];
+  const s = screen(`<div class="intro-cap" id="cap"></div><div class="dark" id="dark"></div>
+    <div class="col intro-end" id="end"></div><button class="link skip" id="skip">Passer ⏭</button>`, 'intro');
+  const capEl = s.querySelector('#cap'), end = s.querySelector('#end');
+  const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms)); onCleanup(() => timers.forEach(clearTimeout));
+  let i = 0;
+  const say = (html, cls = 'show') => { capEl.className = 'intro-cap'; void capEl.offsetWidth; capEl.innerHTML = html; capEl.classList.add(cls); };
+  function shot() {
+    if (i >= shots.length) return finale();
+    const [bg, cam, txt] = shots[i++]; setScene(bg, cam); say(txt);
+    if (i === 2) later(() => { tone(880, 0.3, 'sine', 0.06); tone(1175, 0.4, 'sine', 0.05, 0.25); }, 1200);
+    later(shot, 4200);
+  }
+  function finale() {
+    timers.forEach(clearTimeout);
+    s.querySelector('#dark').classList.add('on'); sfx.gloups(); buzz([100, 60, 200]);
+    say(`<span class="big">ELLE A DISPARU ! 🦃</span><br>Le voleur est parmi vous…<br><span class="small">Lis ta fiche secrète, discrètement.</span>`, 'stay');
+    s.querySelector('#skip').hidden = true;
+    end.innerHTML = `<button class="btn" id="go">Voir ma fiche secrète 🤫</button>`;
+    end.querySelector('#go').onclick = () => { ac(); LS.set('intro:' + norm(partie()) + ':' + me().nom, true); leave(fiche); };
+  }
+  s.querySelector('#skip').onclick = () => { ac(); i = shots.length; finale(); };
+  later(shot, 300);
+}
+
+/* --- Le hub de l'enquête --- */
+function hub() {
+  setScene('grange2');
+  const G = setup(partie()), p = me(), t = tour();
+  const myRumors = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
+  const nFound = found(p.nom).length;
+  const s = screen(`
+    <div class="place">Qui a volé la dinde ? 🦃</div>
+    <div class="tourbar">${[1, 2, 3].map(k => `<span class="${k === t ? 'on' : k < t ? 'done' : ''}">${TOURS[k]}</span>`).join('')}</div>
+    <div class="who">Enquêteur·rice : <b>${esc(p.nom)}</b> · partie <b>${esc(partie())}</b></div>
+    <div class="menu">
+      <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche secrète</b><small>À lire discrètement</small></button>
+      <button class="tile" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${myRumors.length ? myRumors.length + ' reçue' + (myRumors.length > 1 ? 's' : '') : 'Aucune pour l\'instant'}</small></button>
+      <button class="tile" data-go="camera"><span>📹</span><b>Caméra du Bois Rouelle</b><small>Image ${t === 3 ? 'nette' : t === 2 ? 'un peu meilleure' : 'très floue'}</small></button>
+      <button class="tile" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${nFound} / ${D.codes.length} trouvée${nFound > 1 ? 's' : ''}</small></button>
+      ${t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
+    </div>
+    ${t < 3 ? `<button class="btn ghost" id="next">⏭ Passer au tour suivant : ${TOURS[t + 1]}</button>` : `<button class="btn" id="reveal">🎬 La grande révélation</button>`}
+    <button class="link" id="sw">👥 Changer de joueur</button>
+    ${TEST ? '<button class="link" id="test">🧪 Panneau de test</button>' : ''}`, 'scroll');
+  s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); leave({ fiche, rumeurs, camera, codes, accuser }[b.dataset.go]); });
+  const nx = s.querySelector('#next');
+  if (nx) nx.onclick = () => confirmBox(`Tout le monde est d'accord pour passer au tour ${t + 1} : ${TOURS[t + 1]} ?`, () => {
+    LS.set(tourKey(), t + 1); sfx.gobble(); buzz(60); leave(hub);
+  });
+  const rv = s.querySelector('#reveal');
+  if (rv) rv.onclick = () => confirmBox('Tout le monde a voté ? On révèle la vérité… ensemble !', () => leave(reveal));
+  s.querySelector('#sw').onclick = () => { LS.set('joueur', null); leave(start); };
+  const tb = s.querySelector('#test'); if (tb) tb.onclick = () => leave(testPanel);
+}
+function confirmBox(msg, yes) {
+  const o = document.createElement('div'); o.className = 'modal';
+  o.innerHTML = `<div class="card">${msg}<div class="col" style="margin-top:16px"><button class="btn" id="y">Oui !</button><button class="link" id="n">Annuler</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#y').onclick = () => { o.remove(); ac(); yes(); };
+  o.querySelector('#n').onclick = () => o.remove();
+  onCleanup(() => o.remove());
+}
+const backBtn = '<button class="link" id="back">← Retour à l\'enquête</button>';
+const bindBack = s => { s.querySelector('#back').onclick = () => { ac(); leave(hub); }; };
+
+/* --- Fiche secrète (à lire en gardant le doigt appuyé) --- */
+function ficheHTML(p, G) {
+  const j = p, lieu = i => D.lieux[i];
+  const mates = n => Object.keys(G.where).filter(x => x !== n && x !== G.culprit && G.where[x] === G.where[n]);
+  let role, alibi, extra = '';
+  if (p.nom === G.culprit) {
+    role = `<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`;
+    alibi = `À 19 h, tu as filé en douce à la cuisine et tu as caché la dinde <b>${G.cachette.ou}</b>.<br><br>
+      Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>
+      Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !`;
+    extra = `<div class="sec"><b>🎯 Ta mission :</b> fais accuser quelqu'un d'autre. Commence par ${esc(D.bebe)}… puis pourquoi pas ${G.faux}, qui a l'air de cacher quelque chose.</div>
+      <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et ce soir, tu avais sur toi ${j.cam[1]} ${j.cam[0]}.</div>`;
+  } else {
+    role = `<div class="role good">😇 Tu es innocent·e</div>`;
+    if (p.nom === G.faux) {
+      alibi = `Tu n'as pas volé la dinde. Mais à 19 h… <b>${D.escapade}</b>.<br>Tu préférerais mourir que de l'avouer : dis que tu n'as pas bougé <b>${lieu(G.where[p.nom])}</b>, avec ${list(mates(p.nom))}.`;
+    } else if (p.nom === G.lone) {
+      alibi = `À 19 h, tu étais <b>${lieu(G.where[p.nom])}</b>, <b>tout·e seul·e</b>. Personne n'est passé te voir, tu en es sûr·e.`;
+    } else {
+      const m = mates(p.nom);
+      alibi = `À 19 h, tu étais <b>${lieu(G.where[p.nom])}</b>, avec ${list(m)}.`;
+      if (m.includes(G.faux)) alibi += `<br>D'ailleurs, <b>${G.faux}</b> s'est absenté·e une dizaine de minutes… Bizarre.`;
+    }
+    extra = `<div class="sec"><b>🤐 Ton petit secret :</b> ${j.secret}</div>
+      <div class="sec"><b>🎯 Ta mission :</b> ${G.missions[p.nom] || 'Démasquer le voleur !'}</div>`;
+  }
+  return `<div class="persona">Tu es <b>${p.nom}</b>, ${j.titre}.</div>${role}<div class="sec">${alibi}</div>${extra}
+    <div class="rule">Règle : les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>`;
+}
+function fiche() {
+  setScene('chaises');
+  const G = setup(partie()), p = me();
+  const s = screen(`<h1>📜 Ta fiche<br>secrète</h1>
+    <div class="hint">Garde le doigt appuyé pour la lire,<br>en cachant bien ton écran 🤫</div>
+    <div class="card fiche" id="f">${ficheHTML(p, G)}</div>${backBtn}`, 'scroll');
+  const f = s.querySelector('#f');
+  const show = e => { e.preventDefault(); f.classList.add('open'); }, hide = () => f.classList.remove('open');
+  f.addEventListener('pointerdown', show); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => f.addEventListener(ev, hide));
+  f.addEventListener('contextmenu', e => e.preventDefault());
+  bindBack(s);
+}
+
+/* --- Rumeurs --- */
+function rumeurs() {
+  setScene('pipi');
+  const G = setup(partie()), p = me(), t = tour();
+  const mine = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
+  const s = screen(`<h1>🗣️ Les rumeurs</h1>
+    <div class="hint">Ce qu'on t'a glissé à l'oreille…<br><span class="small">Attention, une rumeur peut être fausse !</span></div>
+    <div class="clues">${mine.length ? mine.map(r => `<div class="clue"><small>${TOURS[r.k]}</small><br>« ${esc(r.txt)} »</div>`).join('')
+      : '<div class="clue">Personne ne t\'a rien dit… pour l\'instant. De nouvelles rumeurs arrivent à chaque tour.</div>'}</div>
+    <div class="small">Libre à toi de les partager… ou pas 😏</div>${backBtn}`, 'scroll');
+  bindBack(s);
+}
+
+/* --- Caméra de surveillance --- */
+function camera() {
+  const G = setup(partie()), t = tour(), C = D.joueurs.find(j => j.nom === G.culprit);
+  setScene(G.cachette.fond);
+  const caps = {
+    1: `Une silhouette file du côté ${zoneDe(G.cachette.zone)} à 19 h 13, avec un gros paquet sous le bras… L'image est bien trop floue.`,
+    2: `On devine un objet sur la silhouette… mais l'image est encore très pixelisée. Elle sera meilleure au prochain tour !`,
+    3: `L'image est enfin nette ! On distingue clairement : <b>${C.cam[1]}</b>.`,
+  };
+  const s = screen(`<h1>📹 Caméra<br>du Bois Rouelle</h1>
+    <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
+      <div class="rec">● REC  CAM ${G.cachette.zone}  24/12 19:13</div></div>
+    <div class="clue">${caps[t]}</div>${backBtn}`, 'scroll');
+  bindBack(s);
+  const cv = s.querySelector('#cv'), c = cv.getContext('2d'), img = new Image();
+  img.onload = () => {
+    const W = 360, H = 480, k = Math.max(W / img.width, H / img.height);
+    c.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+    const im = c.getImageData(0, 0, W, H), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {   // vision de nuit verdâtre + grain
+      const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) * 0.9 + (Math.random() - 0.5) * 40;
+      d[i] = l * 0.55; d[i + 1] = l * 1.05; d[i + 2] = l * 0.6;
+    }
+    c.putImageData(im, 0, 0);
+    // la silhouette
+    c.fillStyle = 'rgba(5,10,5,.92)';
+    c.beginPath(); c.arc(170, 250, 24, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(140, 278); c.quadraticCurveTo(170, 266, 200, 278); c.lineTo(212, 372); c.lineTo(128, 372); c.closePath(); c.fill();
+    c.fillRect(136, 368, 22, 66); c.fillRect(182, 368, 22, 66);
+    // la dinde sous un bras, l'objet sous l'autre : plus ou moins pixelisés selon le tour
+    const pix = (emoji, x, y, size, px) => {
+      const o = document.createElement('canvas'); o.width = o.height = px; const g = o.getContext('2d');
+      g.font = `${px * 0.9}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, px / 2, px / 2 + px * 0.05);
+      c.imageSmoothingEnabled = false; c.globalAlpha = 0.9; c.drawImage(o, x - size / 2, y - size / 2, size, size); c.globalAlpha = 1;
+    };
+    pix('🦃', 112, 318, 62, t === 1 ? 7 : 12);
+    pix(C.cam[0], 226, 318, 58, t === 1 ? 3 : t === 2 ? 8 : 64);
+  };
+  img.src = `bg/${G.cachette.fond}.jpg`;
+}
+
+/* --- Pièces à conviction : les 3 codes cachés --- */
+function codeClue(i, G) {
+  if (i === 0) return `Des gouttes de sauce partent de la cuisine… et filent tout droit du côté <b>${zoneDe(G.cachette.zone)}</b>. La dinde est sûrement cachée par là !`;
+  if (i === 1) return `Ces personnes ont un alibi en béton, elles sont innocentes : <b>${list(G.cleared)}</b>.`;
+  return `Une boîte de foie gras vide a été retrouvée au garde-manger… avec les empreintes de <b>${G.faux}</b> ! ${G.faux} cache quelque chose… mais ce n'est pas la dinde : à 19 h, il·elle se goinfrait là-bas.`;
+}
+function codes() {
+  setScene('boites');
+  const G = setup(partie()), p = me(), key = 'codes:' + norm(partie()) + ':' + p.nom;
+  const s = screen(`<h1>🔎 Pièces<br>à conviction</h1>
+    <div class="card tip">🤫 <b>Conseil d'enquêteur :</b> si tu trouves un code caché, <b>regarde-le discrètement</b>, ne montre à personne où il est, remets-le bien en place… puis tape-le ici, à l'abri des regards.</div>
+    <div class="tag"><input id="code" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="CODE" enterkeyhint="go"></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="ok">Analyser 🧪</button>
+    <div class="clues" id="list"></div>${backBtn}`, 'scroll');
+  const listEl = s.querySelector('#list'), err = s.querySelector('#err'), inp = s.querySelector('#code');
+  const render = () => {
+    const f = found(p.nom);
+    listEl.innerHTML = D.codes.map((c, i) => f.includes(i)
+      ? `<div class="clue"><b>${esc(c.nom)}</b><br>${codeClue(i, G)}</div>`
+      : `<div class="clue locked">🔒 Pièce à conviction n°${i + 1} : pas encore trouvée</div>`).join('');
+  };
+  const go = () => {
+    ac(); const v = norm(inp.value); if (!v) return;
+    const i = D.codes.findIndex(c => norm(c.code) === v);
+    if (i < 0) { err.textContent = 'Ce code ne correspond à aucune pièce à conviction… 🤔'; sfx.nope(); buzz([50, 30, 50]); return; }
+    const f = found(p.nom);
+    if (!f.includes(i)) { f.push(i); LS.set(key, f); }
+    err.textContent = ''; inp.value = ''; inp.blur(); sfx.win(); burst(s.querySelector('#ok'), 20); render();
+  };
+  s.querySelector('#ok').onclick = go;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  render(); bindBack(s);
+}
+
+/* --- Accusation --- */
+function accuser() {
+  setScene('coucher2');
+  const p = me(), key = 'vote:' + norm(partie()) + ':' + p.nom, v = LS.get(key, {});
+  const s = screen(`<h1>⚖️ J'accuse !</h1>
+    <div class="hint">Qui a volé la dinde ?</div>
+    <div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${v.qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}
+      <button class="btn ghost ${v.qui === D.bebe ? 'sel' : ''}" data-q="${esc(D.bebe)}">${esc(cap(D.bebe))} 👶</button></div>
+    <div class="hint">Bonus : où est cachée la dinde ?</div>
+    <div class="clues">${D.cachettes.map((c, i) => `<button class="clue opt ${v.ou === i ? 'sel' : ''}" data-o="${i}">${esc(c.ou)}</button>`).join('')}</div>
+    <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'scroll');
+  let qui = v.qui, ou = v.ou;
+  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); });
+  s.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ac(); ou = +b.dataset.o; s.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('sel', x === b)); tone(700, 0.05, 'triangle', 0.1); });
+  s.querySelector('#ok').onclick = () => {
+    if (!qui) { sfx.nope(); return; }
+    LS.set(key, { qui, ou }); sfx.win(); leave(hub);
+  };
+  bindBack(s);
+}
+
+/* --- La grande révélation --- */
+function reveal() {
+  setScene('maison', 'cam-zoom');
+  const G = setup(partie()), p = me(), v = LS.get('vote:' + norm(partie()) + ':' + p.nom, {}), C = D.joueurs.find(j => j.nom === G.culprit);
+  const s = screen(`<div class="intro-cap stay" id="cap">Le voleur de la dinde est…</div><div class="drum" id="dr">🥁</div>`, 'intro');
+  sfx.roll(2.6);
+  setTimeout(() => {
+    sfx.gloups(); setTimeout(() => { sfx.win(); sfx.gobble(); }, 1400); confetti(120); buzz([80, 40, 200]);
+    let verdict;
+    if (p.nom === G.culprit) verdict = 'Alors, as-tu réussi à brouiller les pistes ? 😈';
+    else if (v.qui === G.culprit) verdict = `🕵️ Bravo ${p.nom}, tu l'avais démasqué·e !${v.ou === D.cachettes.indexOf(G.cachette) ? ' Et tu as même trouvé la cachette ! 🏆' : ''}`;
+    else verdict = v.qui ? `Raté ! Tu avais accusé ${v.qui}… 😅` : 'Tu n\'avais pas voté… 🤷';
+    const s2 = screen(`
+      <div class="place">La vérité éclate !</div>
+      <div class="culprit">🦃 ${esc(G.culprit)} ! 🦃</div>
+      <div class="hint">${esc(C.titre)}</div>
+      <div class="card verdict">${verdict}</div>
+      <div class="clues">
+        <div class="clue">🏠 La dinde était cachée <b>${esc(G.cachette.ou)}</b>.</div>
+        <div class="clue">🕰️ Son alibi ne tenait pas : ${esc(G.culprit)} prétendait être avec <b>${esc(G.lone)}</b>… qui était tout·e seul·e.</div>
+        <div class="clue">📹 La caméra l'a filmé·e avec ${esc(C.cam[1])} ${C.cam[0]}.</div>
+        <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
+        <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
+      </div>
+      <button class="link" id="back">← Retour à l'enquête</button>`, 'scroll');
+    s2.querySelector('#back').onclick = () => leave(hub);
+  }, 2800);
+}
+
+/* --- Panneau de test (seulement avec ?test) --- */
+function testPanel() {
+  const G = setup(partie());
+  const s = screen(`<h1>🧪 Test</h1>
+    <div class="card tip">Partie <b>${esc(partie())}</b> · tour <b>${tour()}</b><br>
+      Voleur : <b>${G.culprit}</b><br>Seul·e (faux alibi du voleur) : <b>${G.lone}</b><br>
+      Faux suspect : <b>${G.faux}</b><br>Cachette : <b>${esc(G.cachette.ou)}</b><br>
+      Innocentés par le code n°2 : ${list(G.cleared)}<br><br>
+      Codes cachés : ${D.codes.map(c => `<b>${esc(c.code)}</b> (${esc(c.ou)})`).join(', ')}</div>
+    <div class="hint">Voir la partie comme…</div>
+    <div class="pick">${D.joueurs.map(j => `<button class="btn ghost ${j.nom === G.culprit ? 'sel' : ''}" data-j="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
+    <div class="hint">Aller au tour…</div>
+    <div class="row">${[1, 2, 3].map(k => `<button class="btn ghost" data-t="${k}">${k}</button>`).join('')}</div>
+    <button class="btn ghost" id="new">🎲 Nouvelle partie (autre code)</button>
+    <button class="link" id="back">← Retour à l'enquête</button>`, 'scroll');
+  s.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { LS.set('joueur', b.dataset.j); LS.set('intro:' + norm(partie()) + ':' + b.dataset.j, true); leave(hub); });
+  s.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { LS.set(tourKey(), +b.dataset.t); leave(hub); });
+  s.querySelector('#new').onclick = () => { LS.set('partie', null); leave(start); };
+  s.querySelector('#back').onclick = () => leave(hub);
+}
+
+if (TEST) window.__dinde = { setup, partie, me };
+start();
+})();

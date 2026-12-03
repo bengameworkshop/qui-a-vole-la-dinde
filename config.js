@@ -1,0 +1,96 @@
+// ============================================================
+//  🦃 QUI A VOLÉ LA DINDE DU BOIS ROUELLE ? : le scénario
+//  Tout ce qui est écrit ici peut être modifié librement.
+// ============================================================
+window.DINDE = {
+
+  // Les 3 codes cachés dans la maison (pièces à conviction).
+  // « code » = le mot écrit sur le papier caché (en majuscules, sans accent conseillé).
+  // « ou »   = note pour toi seulement (pièce, objet) : n'apparaît pas dans le jeu.
+  codes: [
+    { code: "PLUME",   nom: "Une plume de dinde",      ou: "à définir" },
+    { code: "SAUCE",   nom: "Une serviette tachée",    ou: "à définir" },
+    { code: "TORCHON", nom: "Un torchon froissé",      ou: "à définir" },
+  ],
+
+  // Les lieux où chacun se trouvait à 19 h, quand la dinde a disparu de la cuisine
+  lieux: [
+    "au salon, près du sapin",
+    "dans la grange, sous les guirlandes",
+    "sur la terrasse, à la table en fer forgé",
+    "dans le pré, près du panneau « Pipi dans les champs »",
+  ],
+
+  // Les cachettes possibles de la dinde (une est tirée au sort).
+  // Important : jamais dans un des « lieux » ci-dessus, sinon les innocents présents auraient vu le voleur !
+  //   zone = ce qu'affiche la caméra ; fond = décor de la caméra
+  cachettes: [
+    { ou: "dans le coffre de la voiture, sous une bâche",      zone: "COUR",     fond: "coucher2" },
+    { ou: "au grenier, dans la vieille malle",                  zone: "GRENIER",  fond: "maison2" },
+    { ou: "dans le cabanon à outils, au fond du jardin",        zone: "CABANON",  fond: "boites" },
+    { ou: "sous l'escalier, dans le placard à balais",          zone: "ENTRÉE",   fond: "maison" },
+  ],
+
+  // La fausse suspecte du début
+  bebe: "bébé Line",
+
+  // Ce que fait en cachette le « faux suspect » (un innocent qui ment, tiré au sort)
+  escapade: "tu t'es éclipsé·e dix minutes au garde-manger pour dévorer du foie gras en cachette",
+
+  // Les joueurs, en version exagérée 😄
+  //   titre  : comment l'appli le présente
+  //   cam    : ce que la caméra de surveillance voit si c'est lui le voleur (emoji + description)
+  //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
+  //   secret : un petit secret innocent à protéger pendant la soirée
+  joueurs: [
+    { nom: "Sylvie", titre: "la brodeuse des Beaux-Arts",
+      cam: ["🧵", "un fil à broder rouge qui pend de sa poche"],
+      trace: "Un petit fil à broder rouge a été retrouvé accroché à la porte de la cuisine…",
+      secret: "Tu as brodé les initiales de toute la famille sur les serviettes… et tu t'es trompée sur une. Personne ne doit le remarquer !" },
+    { nom: "Gilles", titre: "le roi de la mécanique à la moustache légendaire",
+      cam: ["🔑", "un énorme trousseau de clés de voiture"],
+      trace: "Quelqu'un a entendu un bruit de clés de voiture qui cliquetaient dans le couloir vers 19 h…",
+      secret: "Ce matin, tu as rayé la voiture en te garant. Chut !" },
+    { nom: "Anouk", titre: "l'ado la plus kawaii du Bois Rouelle",
+      cam: ["🎀", "un gros nœud kawaii dans les cheveux"],
+      trace: "Des paillettes roses ont été retrouvées sur le plan de travail de la cuisine…",
+      secret: "Tu as pris 147 selfies devant le sapin. Personne ne doit voir ta galerie." },
+    { nom: "Pablo", titre: "le dresseur de Pokémon, fan absolu de Mbappé",
+      cam: ["⚽", "un ballon de foot coincé sous le bras"],
+      trace: "Quelqu'un a entendu crier « Golazo ! » tout près de la cuisine…",
+      secret: "Tu as échangé ta meilleure carte contre… un bonbon. Tu le regrettes amèrement." },
+    { nom: "Esther", titre: "la paysagiste cinéphile, grande fan de Pialat",
+      cam: ["✂️", "un sécateur de jardinier"],
+      trace: "Des traces de terre de jardin ont été retrouvées devant le four…",
+      secret: "Tu as taillé le rosier du jardin sans demander la permission à personne." },
+    { nom: "Charles", titre: "le nageur au cœur mexicain",
+      cam: ["🥽", "des lunettes de natation relevées sur le front"],
+      trace: "Une drôle d'odeur de chlore flottait dans la cuisine…",
+      secret: "Tu as mangé tout le guacamole de l'apéro avant que les autres arrivent." },
+    { nom: "Laure", titre: "la comptable qui chante comme Céline Dion",
+      cam: ["🧮", "une calculatrice dépassant de sa poche"],
+      trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine à 19 h…",
+      secret: "D'après tes comptes, c'est toi qui as mangé la moitié des chocolats du sapin." },
+    { nom: "Lia", titre: "la reine du volley, fan de Jul",
+      cam: ["🏐", "un ballon de volley sous le bras"],
+      trace: "Des basses de Jul résonnaient près de la cuisine juste avant le vol…",
+      secret: "Tu as cassé une boule du sapin en faisant une manchette. Elle est cachée sous le canapé." },
+    { nom: "Benoit", titre: "le geek du Bois Rouelle",
+      cam: ["💻", "la lueur bleue d'un ordinateur portable"],
+      trace: "Un câble USB traînait par terre dans la cuisine…",
+      secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
+  ],
+
+  // Les missions secrètes des innocents (distribuées au hasard)
+  missions: [
+    "Place discrètement le mot « farce » trois fois dans la conversation.",
+    "Convaincs au moins une personne que c'est bébé Line la coupable.",
+    "Défends bébé Line : elle est innocente, tu en es sûr·e !",
+    "Porte un toast à la mémoire de la dinde disparue.",
+    "Imite le cri de la dinde au moins une fois pendant le repas.",
+    "Interroge chaque personne sur son alibi, comme un vrai détective.",
+    "Trouve au moins un code caché avant le dessert.",
+    "Fais dire « marrons » à trois personnes différentes.",
+    "Accuse quelqu'un avec beaucoup d'aplomb… puis change d'avis.",
+  ],
+};
