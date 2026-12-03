@@ -57,7 +57,9 @@ window.DINDE = {
 
   // Les joueurs, en version exagérée 😄
   //   titre  : comment l'appli le présente
-  //   cam    : ce que la caméra de surveillance voit si c'est lui le voleur (emoji + description)
+  //   cam    : ce que la caméra de surveillance voit si c'est lui le voleur : [emoji, description, position]
+  //            position : (rien) = dans les mains, "tete", "visage" ou "pieds".
+  //            Dessins spéciaux possibles à la place de l'emoji : "MOUSTACHE", "SOMBRERO".
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
@@ -66,11 +68,11 @@ window.DINDE = {
       trace: "Un petit fil à broder rouge a été retrouvé accroché à la porte de la cuisine…",
       secret: "Tu as brodé les initiales de toute la famille sur les serviettes… et tu t'es trompée sur une. Personne ne doit le remarquer !" },
     { nom: "Gilles", titre: "le pilote à la moustache légendaire",
-      cam: ["🔑", "un énorme trousseau de clés de voiture"],
+      cam: ["MOUSTACHE", "une moustache reconnaissable entre mille", "visage"],
       trace: "Quelqu'un a entendu un bruit de clés de voiture qui cliquetaient dans le couloir vers 19 h…",
       secret: "Ce matin, tu as raté la taille de ta moustache : elle est un poil plus courte à gauche. Personne ne doit le remarquer !" },
     { nom: "Anouk", titre: "l'ado la plus kawaii du Bois Rouelle",
-      cam: ["🎀", "un gros nœud kawaii dans les cheveux"],
+      cam: ["📖", "un livre dans les mains"],
       trace: "Des paillettes roses ont été retrouvées sur le plan de travail de la cuisine…",
       secret: "Tu as pris 147 selfies devant le sapin. Personne ne doit voir ta galerie." },
     { nom: "Pablo", titre: "le dresseur de Pokémon, fan absolu de Mbappé",
@@ -78,15 +80,15 @@ window.DINDE = {
       trace: "Quelqu'un a entendu crier « Golazo ! » tout près de la cuisine…",
       secret: "Tu as échangé ta meilleure carte contre… un bonbon. Tu le regrettes amèrement." },
     { nom: "Esther", titre: "la paysagiste cinéphile, grande fan de Pialat",
-      cam: ["✂️", "un sécateur de jardinier"],
+      cam: ["🥾", "des bottes de jardinier", "pieds"],
       trace: "Des traces de terre de jardin ont été retrouvées devant le four…",
       secret: "Tu as taillé le rosier du jardin sans demander la permission à personne." },
     { nom: "Charles", titre: "le documentariste au cœur mexicain",
-      cam: ["🎥", "une caméra de tournage à l'épaule"],
+      cam: ["SOMBRERO", "un grand chapeau mexicain", "tete"],
       trace: "Quelqu'un a entendu chuchoter « Moteur… Action ! » tout près de la cuisine…",
       secret: "Tu as mangé tout le guacamole de l'apéro avant que les autres arrivent." },
     { nom: "Laure", titre: "la comptable qui chante comme Céline Dion",
-      cam: ["🧮", "une calculatrice dépassant de sa poche"],
+      cam: ["🎤", "un micro de chanteuse"],
       trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine à 19 h…",
       secret: "D'après tes comptes, c'est toi qui as mangé la moitié des chocolats du sapin." },
     { nom: "Lia", titre: "la reine du volley, Marseillaise pur jus",
@@ -94,7 +96,7 @@ window.DINDE = {
       trace: "Quelqu'un s'est exclamé « Peuchère ! » près de la cuisine, avec un accent qui chante…",
       secret: "Tu as cassé une boule du sapin en faisant une manchette. Elle est cachée sous le canapé." },
     { nom: "Benoit", titre: "le geek du Bois Rouelle",
-      cam: ["💻", "la lueur bleue d'un ordinateur portable"],
+      cam: ["💻", "un ordinateur dans les mains"],
       trace: "Un câble USB traînait par terre dans la cuisine…",
       secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
   ],

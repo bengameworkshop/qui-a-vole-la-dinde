@@ -142,7 +142,7 @@ function setup(partie) {
     2: [{ txt: C.trace, to: pick(3, [culprit]) },
         { txt: `Il paraît que ${faux} a disparu un bon moment vers 19 h… Très louche !`, to: pick(3, [faux]) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
-        { txt: `Quelqu'un est formel : à 19 h, le voleur avait sur lui ${C.cam[1]}.`, to: pick(2, [culprit]) }],
+        { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${C.cam[1]}.`, to: pick(2, [culprit]) }],
   };
   const missions = {}; shuffle(D.missions, R).forEach((m, i) => { const n = order[i + 1]; if (n) missions[n] = m; });
   const moyen = (D.moyens || [])[Math.floor(R() * (D.moyens || [1]).length)] || { quoi: '?', trace: '', preuve: '' };
@@ -284,7 +284,7 @@ function ficheHTML(p, G) {
       Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>
       Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !`;
     extra = `<div class="sec"><b>🎯 Ta mission :</b> fais accuser quelqu'un d'autre. Commence par ${esc(D.bebe)}… puis pourquoi pas ${G.faux}, qui a l'air de cacher quelque chose.</div>
-      <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et ce soir, tu avais sur toi ${j.cam[1]} ${j.cam[0]}.</div>`;
+      <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et elle pourrait te reconnaître à <b>${j.cam[1]}</b>.</div>`;
   } else {
     role = `<div class="role good">😇 Tu es innocent·e</div>`;
     if (p.nom === G.faux) {
@@ -300,7 +300,8 @@ function ficheHTML(p, G) {
       <div class="sec"><b>🎯 Ta mission :</b> ${G.missions[p.nom] || 'Démasquer le voleur !'}</div>`;
   }
   return `<div class="persona">Tu es <b>${p.nom}</b>, ${j.titre}.</div>${role}<div class="sec">${alibi}</div>${extra}
-    <div class="rule">Règle : les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>`;
+    <div class="rule">Règle : les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>
+    <div class="howto">🔎 <b>Comment enquêter :</b> chaque indice (objet vu par la caméra, bruit, trace, rumeur…) correspond à <b>une seule personne de la famille</b>. À toi de deviner laquelle !</div>`;
 }
 function fiche() {
   setScene('chaises');
@@ -321,7 +322,7 @@ function rumeurs() {
   const G = setup(partie()), p = me(), t = tour();
   const mine = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
   const s = screen(`<h1>🗣️ Les rumeurs</h1>
-    <div class="hint">Ce qu'on t'a glissé à l'oreille…<br><span class="small">Attention, une rumeur peut être fausse !</span></div>
+    <div class="hint">Ce qu'on t'a glissé à l'oreille…<br><span class="small">Attention, une rumeur peut être fausse !<br>Chaque objet, bruit ou trace évoqué correspond à <b>une seule personne</b> de la famille.</span></div>
     <div class="clues">${mine.length ? mine.map(r => `<div class="clue"><small>${TOURS[r.k]}</small><br>« ${esc(r.txt)} »</div>`).join('')
       : '<div class="clue">Personne ne t\'a rien dit… pour l\'instant. De nouvelles rumeurs arrivent à chaque tour.</div>'}</div>
     <div class="small">Libre à toi de les partager… ou pas 😏</div>${backBtn}`, 'scroll');
@@ -340,7 +341,8 @@ function camera() {
   const s = screen(`<h1>📹 Caméra<br>du Bois Rouelle</h1>
     <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
       <div class="rec">● REC  CAM ${G.cachette.zone}  24/12 19:13</div></div>
-    <div class="clue">${caps[t]}</div>${backBtn}`, 'scroll');
+    <div class="clue">${caps[t]}</div>
+    <div class="small">📌 Ce que voit la caméra correspond à <b>une seule personne</b> de la famille. Qui ça peut bien être ?</div>${backBtn}`, 'scroll');
   bindBack(s);
   const cv = s.querySelector('#cv'), c = cv.getContext('2d'), img = new Image();
   img.onload = () => {
@@ -358,13 +360,26 @@ function camera() {
     c.beginPath(); c.moveTo(140, 278); c.quadraticCurveTo(170, 266, 200, 278); c.lineTo(212, 372); c.lineTo(128, 372); c.closePath(); c.fill();
     c.fillRect(136, 368, 22, 66); c.fillRect(182, 368, 22, 66);
     // la dinde sous un bras, l'objet sous l'autre : plus ou moins pixelisés selon le tour
-    const pix = (emoji, x, y, size, px) => {
-      const o = document.createElement('canvas'); o.width = o.height = px; const g = o.getContext('2d');
-      g.font = `${px * 0.9}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, px / 2, px / 2 + px * 0.05);
-      c.imageSmoothingEnabled = false; c.globalAlpha = 0.9; c.drawImage(o, x - size / 2, y - size / 2, size, size); c.globalAlpha = 1;
+    const pix = (what, x, y, size, px) => {
+      const o = document.createElement('canvas'); o.width = o.height = px; const g = o.getContext('2d'), u = px / 100;
+      if (what === 'MOUSTACHE') {          // une belle moustache en guidon
+        g.fillStyle = '#e8e2d0';
+        g.beginPath(); g.moveTo(50 * u, 42 * u);
+        g.bezierCurveTo(30 * u, 30 * u, 12 * u, 40 * u, 6 * u, 62 * u); g.bezierCurveTo(16 * u, 52 * u, 30 * u, 62 * u, 50 * u, 56 * u);
+        g.bezierCurveTo(70 * u, 62 * u, 84 * u, 52 * u, 94 * u, 62 * u); g.bezierCurveTo(88 * u, 40 * u, 70 * u, 30 * u, 50 * u, 42 * u); g.fill();
+      } else if (what === 'SOMBRERO') {    // un grand chapeau mexicain
+        g.fillStyle = '#d9b46a';
+        g.beginPath(); g.ellipse(50 * u, 70 * u, 49 * u, 13 * u, 0, 0, 7); g.fill();
+        g.beginPath(); g.moveTo(30 * u, 68 * u); g.quadraticCurveTo(34 * u, 18 * u, 50 * u, 16 * u); g.quadraticCurveTo(66 * u, 18 * u, 70 * u, 68 * u); g.fill();
+        g.fillStyle = '#c0392b'; g.fillRect(31 * u, 56 * u, 38 * u, 7 * u);
+      } else {
+        g.font = `${px * 0.9}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(what, px / 2, px / 2 + px * 0.05);
+      }
+      c.imageSmoothingEnabled = false; c.globalAlpha = 0.92; c.drawImage(o, x - size / 2, y - size / 2, size, size); c.globalAlpha = 1;
     };
     pix('🦃', 112, 318, 62, t === 1 ? 7 : 12);
-    pix(C.cam[0], 226, 318, 58, t === 1 ? 3 : t === 2 ? 8 : 64);
+    const POS = { tete: [170, 214, 96], visage: [170, 262, 52], pieds: [170, 424, 80] }[C.cam[2]] || [226, 318, 58];
+    pix(C.cam[0], POS[0], POS[1], POS[2], t === 1 ? 3 : t === 2 ? 8 : 64);
   };
   img.src = `bg/${G.cachette.fond}.jpg`;
 }
@@ -454,7 +469,7 @@ function reveal() {
       <div class="clues">
         <div class="clue">🏠 La dinde était cachée <b>${esc(G.cachette.ou)}</b>, transportée avec <b>${esc(G.moyen.quoi)}</b>.</div>
         <div class="clue">🕰️ Son alibi ne tenait pas : ${esc(G.culprit)} prétendait être avec <b>${esc(G.lone)}</b>… qui était tout·e seul·e.</div>
-        <div class="clue">📹 La caméra l'a filmé·e avec ${esc(C.cam[1])} ${C.cam[0]}.</div>
+        <div class="clue">📹 La caméra l'avait trahi·e : ${esc(C.cam[1])}.</div>
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
         <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
       </div>
