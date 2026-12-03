@@ -138,14 +138,16 @@ function setup(partie) {
   const C = D.joueurs.find(j => j.nom === culprit);
   const rumors = {
     1: [{ txt: `${cap(D.bebe)} aurait été vue avec de la sauce plein les joues et une plume dans les cheveux…`, to: pick(3) },
-        { txt: `Vers 19 h 10, quelqu'un a aperçu une silhouette filer du côté ${zoneDe(cachette.zone)}, avec un gros paquet sous le bras…`, to: pick(2) }],
+        { txt: `Vers 19 h 10, quelqu'un a aperçu une silhouette filer du côté ${zoneDe(cachette.zone)}, avec un drôle de chargement…`, to: pick(2) }],
     2: [{ txt: C.trace, to: pick(3, [culprit]) },
         { txt: `Il paraît que ${faux} a disparu un bon moment vers 19 h… Très louche !`, to: pick(3, [faux]) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
         { txt: `Quelqu'un est formel : à 19 h, le voleur avait sur lui ${C.cam[1]}.`, to: pick(2, [culprit]) }],
   };
   const missions = {}; shuffle(D.missions, R).forEach((m, i) => { const n = order[i + 1]; if (n) missions[n] = m; });
-  return { culprit, faux, lone, where, groups, cachette, cleared, rumors, missions };
+  const moyen = (D.moyens || [])[Math.floor(R() * (D.moyens || [1]).length)] || { quoi: '?', trace: '', preuve: '' };
+  rumors[2].push({ txt: moyen.trace, to: pick(3, [culprit]) });
+  return { culprit, faux, lone, where, groups, cachette, cleared, rumors, missions, moyen };
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function zoneDe(z) { return ({ COUR: 'de la cour', GRENIER: 'du grenier', CABANON: 'du cabanon au fond du jardin', 'ENTRÉE': "de l'entrée", GRANGE: 'de la grange', 'PRÉ': 'du pré', SALON: 'du salon', JARDIN: 'du jardin' })[z] || 'de dehors'; }
@@ -331,7 +333,7 @@ function camera() {
   const G = setup(partie()), t = tour(), C = D.joueurs.find(j => j.nom === G.culprit);
   setScene(G.cachette.fond);
   const caps = {
-    1: `Une silhouette file du côté ${zoneDe(G.cachette.zone)} à 19 h 13, avec un gros paquet sous le bras… L'image est bien trop floue.`,
+    1: `Une silhouette file du côté ${zoneDe(G.cachette.zone)} à 19 h 13, avec la dinde… L'image est bien trop floue.`,
     2: `On devine un objet sur la silhouette… mais l'image est encore très pixelisée. Elle sera meilleure au prochain tour !`,
     3: `L'image est enfin nette ! On distingue clairement : <b>${C.cam[1]}</b>.`,
   };
@@ -369,7 +371,7 @@ function camera() {
 
 /* --- Pièces à conviction : les 3 codes cachés --- */
 function codeClue(i, G) {
-  if (i === 0) return `Des gouttes de sauce partent de la cuisine… et filent tout droit du côté <b>${zoneDe(G.cachette.zone)}</b>. La dinde est sûrement cachée par là !`;
+  if (i === 0) return `Des gouttes de sauce partent de la cuisine… et filent tout droit du côté <b>${zoneDe(G.cachette.zone)}</b>. Et sur le chemin : <b>${G.moyen.preuve}</b>`;
   if (i === 1) return `Ces personnes ont un alibi en béton, elles sont innocentes : <b>${list(G.cleared)}</b>.`;
   return `Une boîte de foie gras vide a été retrouvée au garde-manger… avec les empreintes de <b>${G.faux}</b> ! ${G.faux} cache quelque chose… mais ce n'est pas la dinde : à 19 h, il·elle se goinfrait là-bas.`;
 }
@@ -410,15 +412,21 @@ function accuser() {
     <div class="hint">Qui a volé la dinde ?</div>
     <div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${v.qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}
       <button class="btn ghost ${v.qui === D.bebe ? 'sel' : ''}" data-q="${esc(D.bebe)}">${esc(cap(D.bebe))} 👶</button></div>
-    <div class="hint">Bonus : où est cachée la dinde ?</div>
+    <div class="hint">Où est cachée la dinde ?</div>
     <div class="clues">${D.cachettes.map((c, i) => `<button class="clue opt ${v.ou === i ? 'sel' : ''}" data-o="${i}">${esc(c.ou)}</button>`).join('')}</div>
+    <div class="hint">Avec quoi l'a-t-on transportée ?</div>
+    <div class="clues two">${D.moyens.map((m, i) => `<button class="clue opt ${v.avec === i ? 'sel' : ''}" data-m="${i}">${esc(cap(m.quoi))}</button>`).join('')}</div>
+    <div class="card recap" id="recap"></div>
     <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'scroll');
-  let qui = v.qui, ou = v.ou;
-  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); });
-  s.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ac(); ou = +b.dataset.o; s.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('sel', x === b)); tone(700, 0.05, 'triangle', 0.1); });
+  let qui = v.qui, ou = v.ou, avec = v.avec;
+  const recap = () => { s.querySelector('#recap').innerHTML = `« C'est <b>${esc(qui || '…')}</b>, <b>${ou != null ? esc(D.cachettes[ou].ou) : '…'}</b>, avec <b>${avec != null ? esc(D.moyens[avec].quoi) : '…'}</b> ! »`; };
+  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); recap(); });
+  s.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ac(); ou = +b.dataset.o; s.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('sel', x === b)); tone(700, 0.05, 'triangle', 0.1); recap(); });
+  s.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { ac(); avec = +b.dataset.m; s.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); tone(800, 0.05, 'triangle', 0.1); recap(); });
+  recap();
   s.querySelector('#ok').onclick = () => {
     if (!qui) { sfx.nope(); return; }
-    LS.set(key, { qui, ou }); sfx.win(); leave(hub);
+    LS.set(key, { qui, ou, avec }); sfx.win(); leave(hub);
   };
   bindBack(s);
 }
@@ -433,7 +441,10 @@ function reveal() {
     sfx.gloups(); setTimeout(() => { sfx.win(); sfx.gobble(); }, 1400); confetti(120); buzz([80, 40, 200]);
     let verdict;
     if (p.nom === G.culprit) verdict = 'Alors, as-tu réussi à brouiller les pistes ? 😈';
-    else if (v.qui === G.culprit) verdict = `🕵️ Bravo ${p.nom}, tu l'avais démasqué·e !${v.ou === D.cachettes.indexOf(G.cachette) ? ' Et tu as même trouvé la cachette ! 🏆' : ''}`;
+    else if (v.qui === G.culprit) {
+      const bonus = (v.ou === D.cachettes.indexOf(G.cachette)) + (v.avec === D.moyens.indexOf(G.moyen));
+      verdict = `🕵️ Bravo ${p.nom}, tu l'avais démasqué·e !` + (bonus === 2 ? ' Et tu as tout trouvé : la cachette ET le moyen ! 🏆 Grand détective !' : bonus === 1 ? ' Et tu as trouvé un des deux bonus ! 🥈' : '');
+    }
     else verdict = v.qui ? `Raté ! Tu avais accusé ${v.qui}… 😅` : 'Tu n\'avais pas voté… 🤷';
     const s2 = screen(`
       <div class="place">La vérité éclate !</div>
@@ -441,7 +452,7 @@ function reveal() {
       <div class="hint">${esc(C.titre)}</div>
       <div class="card verdict">${verdict}</div>
       <div class="clues">
-        <div class="clue">🏠 La dinde était cachée <b>${esc(G.cachette.ou)}</b>.</div>
+        <div class="clue">🏠 La dinde était cachée <b>${esc(G.cachette.ou)}</b>, transportée avec <b>${esc(G.moyen.quoi)}</b>.</div>
         <div class="clue">🕰️ Son alibi ne tenait pas : ${esc(G.culprit)} prétendait être avec <b>${esc(G.lone)}</b>… qui était tout·e seul·e.</div>
         <div class="clue">📹 La caméra l'a filmé·e avec ${esc(C.cam[1])} ${C.cam[0]}.</div>
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
@@ -458,7 +469,7 @@ function testPanel() {
   const s = screen(`<h1>🧪 Test</h1>
     <div class="card tip">Partie <b>${esc(partie())}</b> · tour <b>${tour()}</b><br>
       Voleur : <b>${G.culprit}</b><br>Seul·e (faux alibi du voleur) : <b>${G.lone}</b><br>
-      Faux suspect : <b>${G.faux}</b><br>Cachette : <b>${esc(G.cachette.ou)}</b><br>
+      Faux suspect : <b>${G.faux}</b><br>Cachette : <b>${esc(G.cachette.ou)}</b><br>Avec : <b>${esc(G.moyen.quoi)}</b><br>
       Innocentés par le code n°2 : ${list(G.cleared)}<br><br>
       Codes cachés : ${D.codes.map(c => `<b>${esc(c.code)}</b> (${esc(c.ou)})`).join(', ')}</div>
     <div class="hint">Voir la partie comme…</div>

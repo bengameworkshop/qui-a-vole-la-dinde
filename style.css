@@ -125,3 +125,6 @@ h1, .hint, .small, .place, .who, .err { text-shadow: 0 2px 10px rgba(0,0,0,.8); 
 @keyframes conf { to { transform: translate(var(--dx), 115vh) rotate(var(--r)); } }
 .mute { position: fixed; top: calc(env(safe-area-inset-top) + 10px); right: 12px; z-index: 12; width: 42px; height: 42px; border-radius: 50%;
   border: 0; background: rgba(0,0,0,.3); color: #fff; font-size: 19px; }
+
+.clues.two { display: grid; grid-template-columns: 1fr 1fr; }
+.card.recap { text-align: center; font-family: Georgia, serif; font-size: 18px; }

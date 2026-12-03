@@ -25,7 +25,7 @@ Le 24 décembre à 19 h, la dinde aux marrons a disparu de la cuisine… Le vole
    À chaque tour : de nouvelles **rumeurs** arrivent (certaines sont fausses !) et l'image de la **caméra** devient plus nette.
 4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. Chaque code tapé dans l'appli donne un indice,
    visible seulement par celui qui l'a trouvé.
-5. **Au dessert** : chacun vote dans « Accuser » (bonus : la cachette), puis tout le monde lance **« La grande révélation »** en même temps 🎬.
+5. **Au dessert** : chacun accuse dans « Accuser » : **qui**, **où** (la cachette) et **avec quoi** (le moyen de transport), façon « C'est Gilles, au grenier, avec la brouette ! ». Puis tout le monde lance **« La grande révélation »** en même temps 🎬.
 
 ### Les règles à annoncer
 - Les innocents disent la vérité sur leur alibi… **sauf pour protéger leur petit secret**.
@@ -38,7 +38,8 @@ Le 24 décembre à 19 h, la dinde aux marrons a disparu de la cuisine… Le vole
 - Un **faux suspect** (innocent) ment aussi, pour cacher qu'il était au garde-manger en train de manger du foie gras.
 - **Bébé Line** est la suspecte du début (« de la sauce plein les joues »… c'était de la compote 😄).
 - La **caméra** montre au 3ᵉ tour un objet que le voleur avait sur lui.
-- Les 3 codes : la direction de la cachette, 4 innocents blanchis, et le secret du faux suspect.
+- **Avec quoi ?** Au 2ᵉ tour, une rumeur donne la trace laissée (des roues, un chargement sur le dos, quelque chose traîné) : il reste 2 possibilités. La pièce à conviction n°1 contient la preuve qui tranche.
+- Les 3 codes : la direction de la cachette + la preuve du moyen de transport, 4 innocents blanchis, et le secret du faux suspect.
 
 ---
 
@@ -71,6 +72,7 @@ Liens pratiques :
 - `cachettes` : les cachettes possibles de la dinde (jamais dans un des `lieux` !).
 - `joueurs` : pour chacun, sa présentation, ce que la caméra voit s'il est le voleur, la rumeur qui le trahit, son petit secret.
 - `missions` : les missions secrètes des innocents.
+- `moyens` : avec quoi la dinde a été transportée (par paires qui laissent la même trace).
 - `bebe`, `escapade` : la fausse suspecte et ce que fait le faux suspect.
 
 Après une modification, il suffit de redéposer le fichier modifié sur GitHub.

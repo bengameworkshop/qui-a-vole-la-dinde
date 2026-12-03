@@ -31,6 +31,24 @@ window.DINDE = {
     { ou: "sous l'escalier, dans le placard à balais",          zone: "ENTRÉE",   fond: "maison" },
   ],
 
+  // AVEC QUOI la dinde a été transportée (un moyen est tiré au sort).
+  // Ils vont par paires qui laissent la même « trace » (rumeur du 2e tour) ;
+  // la « preuve » (pièce à conviction n°1) permet de trancher.
+  moyens: [
+    { quoi: "la brouette",                trace: "Cette nuit-là, on a entendu un grincement de roues dans l'allée…",
+      preuve: "Une seule trace de roue, bien droite, qui mène jusqu'à la cachette." },
+    { quoi: "la poussette de bébé Line",  trace: "Cette nuit-là, on a entendu un grincement de roues dans l'allée…",
+      preuve: "Quatre petites traces de roues… et une tétine tombée par terre !" },
+    { quoi: "la hotte du Père Noël",      trace: "On a aperçu quelqu'un avec un gros chargement sur le dos…",
+      preuve: "Une fausse barbe blanche accrochée à une branche, sur le chemin de la cachette." },
+    { quoi: "le sac de sport",            trace: "On a aperçu quelqu'un avec un gros chargement sur le dos…",
+      preuve: "Une chaussette de sport abandonnée… et une odeur de vestiaire sur le chemin de la cachette." },
+    { quoi: "la luge",                    trace: "Quelque chose a été traîné sur le sol jusqu'à la cachette…",
+      preuve: "Deux longues traces parallèles, bien lisses, qui glissent jusqu'à la cachette." },
+    { quoi: "le tapis du salon",          trace: "Quelque chose a été traîné sur le sol jusqu'à la cachette…",
+      preuve: "Le tapis du salon a disparu… et des brins de laine traînent jusqu'à la cachette." },
+  ],
+
   // La fausse suspecte du début
   bebe: "bébé Line",
 
