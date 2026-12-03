@@ -57,46 +57,48 @@ window.DINDE = {
 
   // Les joueurs, en version exagérée 😄
   //   titre  : comment l'appli le présente
-  //   cam    : ce que la caméra de surveillance voit si c'est lui le voleur : [emoji, description, position]
-  //            position : (rien) = dans les mains, "tete", "visage" ou "pieds".
-  //            Dessins spéciaux possibles à la place de l'emoji : "MOUSTACHE", "SOMBRERO".
+  //   cam    : ce que la caméra de surveillance voit si c'est lui le voleur.
+  //            voit   = la description affichée ;
+  //            objets = ce qui est dessiné : [emoji ou dessin spécial, position]
+  //            positions : "main", "tete", "visage", "torse", "pieds"
+  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_ECLAIR, TSHIRT_CELINE
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
     { nom: "Sylvie", titre: "la brodeuse des Beaux-Arts",
-      cam: ["🧵", "un fil à broder rouge qui pend de sa poche"],
+      cam: { voit: "un fil à broder rouge et un chapeau de paille", objets: [["🧵", "main"], ["👒", "tete"]] },
       trace: "Un petit fil à broder rouge a été retrouvé accroché à la porte de la cuisine…",
       secret: "Tu as brodé les initiales de toute la famille sur les serviettes… et tu t'es trompée sur une. Personne ne doit le remarquer !" },
     { nom: "Gilles", titre: "le pilote à la moustache légendaire",
-      cam: ["MOUSTACHE", "une moustache reconnaissable entre mille", "visage"],
+      cam: { voit: "une moustache reconnaissable entre mille et un trousseau de clés de voiture", objets: [["MOUSTACHE", "visage"], ["🔑", "main"]] },
       trace: "Quelqu'un a entendu un bruit de clés de voiture qui cliquetaient dans le couloir vers 19 h…",
       secret: "Ce matin, tu as raté la taille de ta moustache : elle est un poil plus courte à gauche. Personne ne doit le remarquer !" },
     { nom: "Anouk", titre: "l'ado la plus kawaii du Bois Rouelle",
-      cam: ["📖", "un livre dans les mains"],
+      cam: { voit: "un bandeau kawaii et un livre dans les mains", objets: [["🎀", "tete"], ["📖", "main"]] },
       trace: "Des paillettes roses ont été retrouvées sur le plan de travail de la cuisine…",
       secret: "Tu as pris 147 selfies devant le sapin. Personne ne doit voir ta galerie." },
     { nom: "Pablo", titre: "le dresseur de Pokémon, fan absolu de Mbappé",
-      cam: ["⚽", "un ballon de foot coincé sous le bras"],
+      cam: { voit: "un ballon de foot et un t-shirt Pikachu", objets: [["TSHIRT_ECLAIR", "torse"], ["⚽", "main"]] },
       trace: "Quelqu'un a entendu crier « Golazo ! » tout près de la cuisine…",
       secret: "Tu as échangé ta meilleure carte contre… un bonbon. Tu le regrettes amèrement." },
     { nom: "Esther", titre: "la paysagiste cinéphile, grande fan de Pialat",
-      cam: ["🥾", "des bottes de jardinier", "pieds"],
+      cam: { voit: "des bottes en plastique et une truelle à la main", objets: [["BOTTES", "pieds"], ["TRUELLE", "main"]] },
       trace: "Des traces de terre de jardin ont été retrouvées devant le four…",
       secret: "Tu as taillé le rosier du jardin sans demander la permission à personne." },
     { nom: "Charles", titre: "le documentariste au cœur mexicain",
-      cam: ["SOMBRERO", "un grand chapeau mexicain", "tete"],
+      cam: { voit: "un grand chapeau mexicain et une caméra à la main", objets: [["SOMBRERO", "tete"], ["🎥", "main"]] },
       trace: "Quelqu'un a entendu chuchoter « Moteur… Action ! » tout près de la cuisine…",
       secret: "Tu as mangé tout le guacamole de l'apéro avant que les autres arrivent." },
     { nom: "Laure", titre: "la comptable qui chante comme Céline Dion",
-      cam: ["🎤", "un micro de chanteuse"],
+      cam: { voit: "un micro de chanteuse et un t-shirt Céline Dion", objets: [["TSHIRT_CELINE", "torse"], ["🎤", "main"]] },
       trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine à 19 h…",
       secret: "D'après tes comptes, c'est toi qui as mangé la moitié des chocolats du sapin." },
     { nom: "Lia", titre: "la reine du volley, Marseillaise pur jus",
-      cam: ["🏐", "un ballon de volley sous le bras"],
+      cam: { voit: "un ballon de volley sous le bras", objets: [["🏐", "main"]] },
       trace: "Quelqu'un s'est exclamé « Peuchère ! » près de la cuisine, avec un accent qui chante…",
       secret: "Tu as cassé une boule du sapin en faisant une manchette. Elle est cachée sous le canapé." },
     { nom: "Benoit", titre: "le geek du Bois Rouelle",
-      cam: ["💻", "un ordinateur dans les mains"],
+      cam: { voit: "un casque de réalité virtuelle et un ordinateur dans les mains", objets: [["CASQUEVR", "visage"], ["💻", "main"]] },
       trace: "Un câble USB traînait par terre dans la cuisine…",
       secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
   ],
