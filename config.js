@@ -61,7 +61,7 @@ window.DINDE = {
   //            voit   = la description affichée ;
   //            objets = ce qui est dessiné : [emoji ou dessin spécial, position]
   //            positions : "main", "tete", "visage", "torse", "pieds"
-  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_ECLAIR, TSHIRT_CELINE, TSHIRT_MARSEILLE
+  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_FRANCE, TSHIRT_CELINE, TSHIRT_MARSEILLE
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
@@ -78,7 +78,7 @@ window.DINDE = {
       trace: "Des paillettes roses ont été retrouvées sur le plan de travail de la cuisine…",
       secret: "Tu as pris 147 selfies devant le sapin. Personne ne doit voir ta galerie." },
     { nom: "Pablo", titre: "le dresseur de Pokémon, fan absolu de Mbappé",
-      cam: { voit: "un ballon de foot et un t-shirt Pikachu", objets: [["TSHIRT_ECLAIR", "torse"], ["⚽", "main"]] },
+      cam: { voit: "un ballon de foot et un maillot de l'équipe de France", objets: [["TSHIRT_FRANCE", "torse"], ["⚽", "main"]] },
       trace: "Quelqu'un a entendu crier « Golazo ! » tout près de la cuisine…",
       secret: "Tu as échangé ta meilleure carte contre… un bonbon. Tu le regrettes amèrement." },
     { nom: "Esther", titre: "la paysagiste cinéphile, grande fan de Pialat",
