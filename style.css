@@ -99,7 +99,7 @@ h1 { font-family: var(--machine); font-weight: 400; font-size: clamp(34px, 10vw,
 .small { font-size: 17px; color: #f3ecdc; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.7); text-align: center; max-width: var(--largeur); line-height: 1.4; }
 .card .small, .clue .small, .hint .small { color: var(--gris); text-shadow: none; }
 .who { font-family: var(--machine); font-size: 15px; color: #f3ecdc; text-align: center; background: rgba(30, 26, 30, .62); padding: 3px 12px; border-radius: var(--main); }
-.who b { color: var(--papier); text-decoration: underline wavy rgba(226, 183, 173, .7); text-underline-offset: 4px; }
+.who b { color: var(--papier); }
 .err { min-height: 24px; font-family: var(--machine); color: var(--papier); text-align: center; font-size: 16px; }
 .err:not(:empty) { background: var(--sang); border: 2px solid var(--encre); border-radius: var(--main); padding: 5px 14px; box-shadow: var(--ombre); transform: rotate(-1deg); }
 
@@ -379,6 +379,7 @@ h1 { font-family: var(--machine); font-weight: 400; font-size: clamp(34px, 10vw,
   .page .clue { padding: 7px 12px; line-height: 1.3; }
   .page .clue small { margin-bottom: 2px; }
   .note { display: none; }
+  .urne { grid-template-columns: 1fr 1fr; } .urne .clue { font-size: 15px; padding: 6px 8px; }
   .tools { padding: 8px 10px; } .tools li { font-size: 16px; line-height: 21px; margin: 4px 0; } .tools ul { padding-left: 14px; }
   .fiche .sec { margin-bottom: 8px; }
   .card.orga { font-size: 15px; padding: 10px 12px 8px 28px; line-height: 1.3; }
@@ -387,4 +388,55 @@ h1 { font-family: var(--machine); font-weight: 400; font-size: clamp(34px, 10vw,
   .tourbar li { font-size: 12px; }
   .menu.grid { gap: 10px; }
   .menu.grid .tile span { margin-bottom: 0; }
+}
+
+/* ---------- Bouton « texte plus gros » ---------- */
+.mute.aa { right: 74px; font-family: var(--machine); font-size: 19px; }
+.mute.aa.sel { background-color: var(--rose); }
+html.bigtext .page .clue, html.bigtext .bubbles .clue, html.bigtext .fiche, html.bigtext .page.card, html.bigtext .card { font-size: 21px; line-height: 1.4; }
+html.bigtext .hint { font-size: 21px; } html.bigtext .tile small, html.bigtext .small { font-size: 18px; }
+html.bigtext .tools li { font-size: 19px; line-height: 1.35; } html.bigtext .calrow small { font-size: 17px; }
+
+/* ---------- Quoi de neuf ---------- */
+.newtitle { font-family: var(--machine); font-size: 22px; color: var(--sang); margin-bottom: 8px; }
+.news { text-align: left; margin: 0; padding-left: 4px; list-style: none; font-family: var(--plume); font-size: 19px; line-height: 1.35; }
+.news li { margin: 8px 0; }
+
+/* ---------- Calepin ---------- */
+.cal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: var(--largeur); }
+.calrow { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 84px; padding: 8px 12px; text-align: left;
+  border: 2px solid var(--encre); border-radius: var(--main2); color: var(--encre); box-shadow: var(--ombre);
+  background: var(--papier) var(--grain); background-image: var(--grain), var(--lignes); background-size: 160px 160px, auto; }
+.calrow:nth-child(odd) { transform: rotate(-.6deg); } .calrow:nth-child(even) { transform: rotate(.5deg); }
+.calrow b { font-family: var(--machine); font-weight: 400; font-size: 18px; color: var(--encre); }
+.calrow i { font-style: normal; font-family: var(--machine); font-size: 13px; color: var(--gris); }
+.calrow small { font-size: 15px; line-height: 1.2; color: var(--gris); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.calrow.e-s { background-color: var(--rose); } .calrow.e-s i { color: var(--sang); }
+.calrow.e-i { background-color: var(--sauge); } .calrow.e-i b { text-decoration: line-through 2px rgba(46, 41, 36, .6); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+.seg .link.sel, .link.check.sel { background-color: var(--rose); box-shadow: inset 0 0 0 2px var(--sang); }
+textarea { width: 100%; min-height: 96px; resize: none; border: 2px solid rgba(96, 124, 150, .6); border-radius: 6px; padding: 8px 10px; outline: none;
+  font-family: var(--plume); font-size: 18px; color: var(--encre); background: rgba(255, 255, 255, .35); -webkit-user-select: text; user-select: text; }
+
+/* ---------- Tableau de bord ---------- */
+.timer { font-family: var(--machine); font-size: 64px; color: var(--papier); text-shadow: 2px 3px 0 rgba(0, 0, 0, .7), 0 0 20px rgba(0, 0, 0, .7); line-height: 1; margin: 6px 0; }
+.timer.fini { color: var(--rose); animation: drum .3s infinite alternate; }
+.page .row { width: 100%; } .page .row .btn { flex: 1; width: auto; }
+.clue.check { width: 100%; font: inherit; } .clue.check i { font-style: normal; font-size: 22px; }
+.clue.check.sel { background-color: var(--sauge); }
+.urne { display: grid; grid-template-columns: 1fr; gap: 6px; width: 100%; }
+.urne .clue { width: 100%; padding: 6px 12px; font-size: 17px; }
+.modal .pick { width: 100%; gap: 8px; margin: 8px 0; } .modal .pick .btn { min-height: 44px; font-size: 16px; }
+.modal .card { max-height: 92dvh; overflow-y: auto; }
+/* dépouillement */
+.bars-v { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.barv { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; }
+.barv b { font-family: var(--machine); font-weight: 400; font-size: 16px; color: var(--papier); text-shadow: 0 1px 2px #000; }
+.barv span { display: block; min-width: 30px; padding: 4px 8px; border: 2px solid var(--encre); border-radius: var(--main); background: var(--papier) var(--grain);
+  font-family: var(--machine); text-align: right; color: var(--encre); box-shadow: 2px 3px 0 rgba(0,0,0,.5); }
+.barv.v span { background-color: var(--rose); color: var(--sang); }
+@media (max-height: 760px) {
+  .urne { grid-template-columns: 1fr 1fr; } .urne .clue { font-size: 15px; padding: 6px 8px; }
+  .menu.grid .tile { padding: 7px 10px; }
+  .calrow { min-height: 72px; }
 }

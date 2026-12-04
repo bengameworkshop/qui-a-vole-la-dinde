@@ -57,6 +57,12 @@ const sfx = {
   gobble() { for (let i = 0; i < 5; i++) tone(700 - i * 60, 0.06, 'square', 0.06, i * 0.07); },  // glouglou de dinde
   roll(sec = 2.4) { for (let t = 0; t < sec; t += 0.06) noise(0.05, 0.12 + t / sec * 0.25, 180, t); },
 };
+(function bigButton() {
+  const b = document.createElement('button'); b.className = 'mute aa'; b.textContent = 'Aa'; b.setAttribute('aria-label', 'Texte plus gros');
+  const paint = () => { const on = LS.get('big', false); document.documentElement.classList.toggle('bigtext', on); b.classList.toggle('sel', on); }; paint();
+  b.onclick = () => { LS.set('big', !LS.get('big', false)); paint(); };
+  document.body.appendChild(b);
+})();
 (function muteButton() {
   const b = document.createElement('button'); b.className = 'mute';
   const paint = () => { b.textContent = MUTED ? '🔇' : '🔊'; }; paint();
@@ -173,9 +179,9 @@ function bindInstall(s) {
     infoBox('📲 ' + msg);
   };
 }
-function infoBox(msg) {
+function infoBox(msg, ok = 'OK') {
   const o = document.createElement('div'); o.className = 'modal';
-  o.innerHTML = `<div class="card">${msg}<div class="col" style="margin-top:16px"><button class="btn" id="y">OK</button></div></div>`;
+  o.innerHTML = `<div class="card">${msg}<div class="col" style="margin-top:16px"><button class="btn" id="y">${ok}</button></div></div>`;
   document.body.appendChild(o); o.querySelector('#y').onclick = () => o.remove(); onCleanup(() => o.remove());
 }
 
@@ -317,8 +323,8 @@ function intro() {
     s.querySelector('#dark').classList.add('on'); sfx.gloups(); buzz([100, 60, 200]);
     say(`<span class="big">ELLE A DISPARU ! 🦃</span><br>Le voleur est parmi vous…<br><span class="small">Lis ta fiche secrète, discrètement.</span>`, 'stay');
     s.querySelector('#skip').hidden = true;
-    end.innerHTML = `<button class="btn" id="go">Voir ma fiche secrète 🤫</button>`;
-    end.querySelector('#go').onclick = () => { ac(); LS.set('intro:' + norm(partie()) + ':' + me().nom, true); leave(fiche); };
+    end.innerHTML = `<button class="btn" id="go">Comment on joue ? 🔍</button>`;
+    end.querySelector('#go').onclick = () => { ac(); LS.set('intro:' + norm(partie()) + ':' + me().nom, true); leave(() => tuto(fiche)); };
   }
   s.querySelector('#skip').onclick = () => { ac(); i = shots.length; finale(); };
   later(shot, 300);
@@ -327,37 +333,190 @@ function intro() {
 /* --- Le hub de l'enquête --- */
 function hub() {
   setScene('grange2');
-  const G = setup(partie()), p = me(), t = tour();
+  const G = setup(partie()), p = me(), t = tour(), orga = isOrga(p.nom);
   const myRumors = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
   const nFound = found(p.nom).length;
+  const nRum = LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t;
+  const nEnig = !orga && t > LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0);
+  const nCal = Object.values(LS.get('cal:' + norm(partie()) + ':' + p.nom, {})).filter(d => d.e).length;
+  const tiles = [
+    `<button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche</b><small>À lire discrètement</small></button>`,
+    `<button class="tile ${nRum ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${nRum ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>`,
+    `<button class="tile" data-go="camera"><span>📹</span><b>Caméra</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>`,
+    orga ? `<button class="tile gold" data-go="tableau"><span>🎩</span><b>Tableau de bord</b><small>${timerLabel()}</small></button>`
+      : `<button class="tile ${nEnig ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${nEnig ? '🆕 Nouvelle énigme !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`,
+    `<button class="tile ${t < 3 ? 'wide' : ''}" data-go="calepin"><span>📓</span><b>Mon calepin</b><small>${nCal ? nCal + ' suspect' + (nCal > 1 ? 's' : '') + ' noté' + (nCal > 1 ? 's' : '') : 'Tes notes d\'enquête'}</small></button>`,
+    t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''];
   const s = screen(`
     <div class="place">Qui a volé la dinde ? 🦃</div>
     <ol class="tourbar" aria-label="Tours">${[1, 2, 3].map(k => `<li class="${k === t ? 'on' : k < t ? 'done' : ''}"><i>${k < t ? '✓' : k}</i><span>Tour ${k}</span></li>`).join('')}</ol>
-    <div class="who">Enquêteur·rice : <b>${esc(p.nom)}</b> · partie <b>${esc(partie())}</b></div>
-    <div class="menu grid">
-      <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche</b><small>À lire discrètement</small></button>
-      <button class="tile ${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>
-      <button class="tile" data-go="camera"><span>📹</span><b>Caméra</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
-      ${(() => { const open = t, seen = LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0), nw = !isOrga(p.nom) && open > seen;
-        return `<button class="tile ${nw ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${isOrga(p.nom) ? 'Réservé aux autres joueurs' : nw ? '🆕 Nouvelle énigme !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`; })()}
-      ${t === 3 ? `<button class="tile gold wide" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
-    </div>
-    ${isOrga(p.nom) ? `<div class="card tip orga">🎅 <b>Organisateur :</b> ${t < 3 ? `vers 15 min, passe au tour ${t + 1} et annonce le mot magique.` : 'quand tout le monde a voté, lancez la révélation ensemble.'}${t >= 2 ? ` Mots : <b class="mot">${motDuTour(2)}</b>${t >= 3 ? ` <b class="mot">${motDuTour(3)}</b>` : ''}` : ''}</div>` : ''}
+    <div class="who">Enquêteur·rice : ${esc(p.nom)} · partie ${esc(partie())}</div>
+    <div class="menu grid">${tiles.join('')}</div>
     ${t < 3 ? `<button class="btn ghost" id="next">⏭ Passer au ${TOURS[t + 1]}</button>` : `<button class="btn" id="reveal">🎬 La grande révélation</button>`}
-    <div class="links"><button class="link" id="sw">👥 Changer de joueur</button>${installBtn()}${TEST ? '<button class="link" id="test">🧪 Test</button>' : ''}</div>`, 'fit');
+    <div class="links"><button class="link" id="sw">👥 Changer de joueur</button><button class="link" id="rules">❓ Règles</button>${installBtn()}${TEST ? '<button class="link" id="test">🧪 Test</button>' : ''}</div>`, 'fit');
   bindInstall(s);
-  s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); const f = { fiche, rumeurs, camera, codes, accuser }[b.dataset.go]; leave(() => f()); });
+  s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); const f = { fiche, rumeurs, camera, codes, accuser, calepin, tableau }[b.dataset.go]; leave(() => f()); });
   const nx = s.querySelector('#next');
   if (nx) nx.onclick = () => {
-    if (isOrga(p.nom)) confirmBox(`Passer au tour ${t + 1} ? Tu devras ensuite annoncer à voix haute le mot magique : <b class="mot">${motDuTour(t + 1)}</b>`, () => {
-      LS.set(tourKey(), t + 1); sfx.gobble(); buzz(60); leave(hub);
-    });
-    else askWord(t + 1, () => { LS.set(tourKey(), t + 1); sfx.gobble(); buzz(60); leave(hub); });
+    const passe = () => { LS.set(tourKey(), t + 1); sfx.gobble(); buzz(60); leave(() => { hub(); nouveautes(t + 1); }); };
+    if (orga) confirmBox(`Passer au tour ${t + 1} ? Tu devras ensuite annoncer à voix haute le mot magique : <b class="mot">${motDuTour(t + 1)}</b>`, passe);
+    else askWord(t + 1, passe);
   };
   const rv = s.querySelector('#reveal');
   if (rv) rv.onclick = () => confirmBox('Tout le monde a voté ? On révèle la vérité… ensemble !', () => leave(reveal));
   s.querySelector('#sw').onclick = () => { LS.set('joueur', null); leave(start); };
+  s.querySelector('#rules').onclick = () => { ac(); leave(() => tuto(hub)); };
   const tb = s.querySelector('#test'); if (tb) tb.onclick = () => leave(testPanel);
+}
+
+/* --- « Quoi de neuf ? » : ce qui change au début de chaque tour --- */
+function nouveautes(t) {
+  const G = setup(partie()), p = me();
+  const nR = G.rumors[t].filter(r => r.to.includes(p.nom)).length + (p.nom === G.culprit ? fakeRumors(G).filter(r => r.k === t).length : 0);
+  const items = [
+    nR ? `🗣️ <b>${nR} nouvelle${nR > 1 ? 's' : ''} rumeur${nR > 1 ? 's' : ''}</b> pour toi` : `🗣️ Pas de nouvelle rumeur pour toi… échange avec les autres !`,
+    t === 2 ? `📹 La caméra est moins floue : on devine des couleurs` : `📹 Tu peux maintenant <b>régler la caméra</b> pour une image nette`,
+    !isOrga(p.nom) ? `🔎 Nouvelle énigme : cherche la <b>pièce n°${pistes(p.nom)[t - 1] + 1}</b>` : '',
+    t === 3 ? `⚖️ Tu peux maintenant <b>accuser</b> le voleur` : ''].filter(Boolean);
+  infoBox(`<div class="newtitle">${TOURS[t]} : quoi de neuf ?</div><ul class="news">${items.map(x => `<li>${x}</li>`).join('')}</ul>`, 'On y va ! 🔍');
+}
+
+/* --- Les règles en 4 pages (au début de la partie, puis via « ❓ Règles ») --- */
+function tuto(next = hub) {
+  setScene('grange');
+  const s = screen(`<h1>❓ Comment on joue</h1><div id="pgr"></div>`, 'fit');
+  const O = esc(D.organisateur || "l'organisateur");
+  pager(s.querySelector('#pgr'), [
+    `<div class="card"><b>🎯 Le but</b><br>La dinde a disparu, et le voleur est parmi vous !<br><br>
+      😇 <b>Innocent·e :</b> retrouve la dinde (une vraie fausse dinde est cachée dans la maison) et démasque le voleur.<br>
+      😈 <b>Voleur :</b> fais accuser quelqu'un d'autre.<br><br>
+      La partie se joue en <b>3 tours</b> pendant l'apéro. ${O} lance chaque tour en annonçant un <b>mot magique</b>.</div>`,
+    `<div class="card"><b>🔎 Enquêter</b><br>
+      📜 <b>Ta fiche :</b> ton alibi et ton secret.<br>
+      🗣️ <b>Rumeurs :</b> des bruits qui courent… certains sont faux !<br>
+      📹 <b>Caméra :</b> elle devient plus nette à chaque tour.<br>
+      📓 <b>Calepin :</b> note qui tu soupçonnes.<br><br>
+      Chaque indice (objet, bruit, trace…) correspond à <b>une seule personne</b> de la famille.</div>`,
+    `<div class="card"><b>🤝 La règle d'or des rumeurs</b><br>Une rumeur ne se montre <b>qu'en échange d'une autre</b> ! Marchande, bluffe… et méfie-toi : le voleur a de fausses rumeurs.<br><br>
+      <b>🗺️ Les pièces à conviction</b><br>À chaque tour, tu reçois <b>ta propre énigme</b> qui mène à un code caché. Trouve-le discrètement, remets-le en place, tape-le dans l'appli.</div>`,
+    `<div class="card"><b>⚖️ La fin</b><br>Au tour 3, chacun accuse sur son téléphone. Puis, à tour de rôle, chacun annonce <b>à voix haute</b> qui il accuse et pourquoi : ${O} note les votes.<br><br>
+      🎬 Tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
+      😈 Le voleur gagne si la majorité se trompe !</div>
+      <button class="btn" id="ok">J'ai compris ! 🔍</button>`],
+    { onShow: (k, pg) => { const b = pg.querySelector('#ok'); if (b) b.onclick = () => { ac(); LS.set('tuto:' + norm(partie()) + ':' + me().nom, true); leave(next); }; } });
+}
+
+/* --- Le calepin : on marque chaque suspect et on prend des notes --- */
+function calepin() {
+  setScene('chaises');
+  const p = me(), key = 'cal:' + norm(partie()) + ':' + p.nom, data = LS.get(key, {});
+  const ETAT = { '': '❔', s: '🔍 Suspect', i: '✔️ Innocent·e' };
+  const s = screen(`<h1>📓 Mon calepin</h1>
+    <div class="hint">Touche un nom pour le marquer et noter ce que tu sais.</div>
+    <div class="cal" id="cal"></div>${backBtn}`, 'fit');
+  const render = () => {
+    s.querySelector('#cal').innerHTML = D.joueurs.filter(j => j.nom !== p.nom).map(j => { const d = data[j.nom] || {};
+      return `<button class="calrow e-${d.e || 'n'}" data-n="${esc(j.nom)}"><b>${esc(j.nom)}</b><i>${ETAT[d.e || '']}</i><small>${d.t ? esc(d.t) : ''}</small></button>`; }).join('');
+    s.querySelectorAll('[data-n]').forEach(b => b.onclick = () => edit(b.dataset.n));
+  };
+  function edit(n) {
+    ac(); const d = data[n] || {}; let e = d.e || '';
+    const o = document.createElement('div'); o.className = 'modal';
+    o.innerHTML = `<div class="card"><div class="newtitle">${esc(n)}</div>
+      <div class="seg">${[['', '❔ Je ne sais pas'], ['s', '🔍 Suspect'], ['i', '✔️ Innocent·e']].map(([k, l]) => `<button class="link ${k === e ? 'sel' : ''}" data-e="${k}">${l}</button>`).join('')}</div>
+      <textarea id="tx" maxlength="200" placeholder="Mes notes… (alibi, objets, rumeurs)">${esc(d.t || '')}</textarea>
+      <div class="col"><button class="btn" id="y">Noter ✍️</button><button class="link" id="n">Annuler</button></div></div>`;
+    document.body.appendChild(o); onCleanup(() => o.remove());
+    o.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { e = b.dataset.e; o.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.04, 'triangle', 0.08); });
+    o.querySelector('#y').onclick = () => { data[n] = { e, t: o.querySelector('#tx').value.trim() }; LS.set(key, data); o.remove(); sfx.pop(); render(); };
+    o.querySelector('#n').onclick = () => o.remove();
+  }
+  render(); bindBack(s);
+}
+
+/* --- Le tableau de bord de l'organisateur --- */
+const timerKey = () => 'timer:' + norm(partie());
+const TOUR_MS = 15 * 60 * 1000;
+function timerLeft() { const T = LS.get(timerKey(), { left: TOUR_MS, end: null }); return T.end ? Math.max(0, T.end - Date.now()) : T.left; }
+function timerLabel() { const T = LS.get(timerKey(), { end: null }), l = timerLeft(); return T.end ? (l ? '⏱️ ' + mmss(l) : '⏰ Temps écoulé !') : 'Minuteur, cachettes, votes'; }
+const mmss = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function tableau() {
+  setScene('boites');
+  const t = tour(), P = 'urne:' + norm(partie());
+  const s = screen(`<h1>🎩 Tableau de bord</h1><div id="pgr"></div>${backBtn}`, 'fit');
+  let iv = 0; onCleanup(() => clearInterval(iv));
+  const pageTour = () => `<div class="card tip">${t < 3 ? `⏱️ Environ 15 minutes par tour. Quand le temps est écoulé, passe au tour ${t + 1} et annonce : « Le mot magique est <b class="mot">${motDuTour(t + 1)}</b> ! »` : `⏱️ Dernier tour ! Quand le temps est écoulé, chacun accuse, puis tu notes les votes (onglet 🗳️).`}</div>
+    <div class="timer" id="tm">${mmss(timerLeft())}</div>
+    <div class="row"><button class="btn" id="go">▶️ Démarrer</button><button class="btn ghost" id="rz">↺ 15:00</button></div>`;
+  const pageCache = () => { const C = LS.get('cache:' + norm(partie()), {});
+    return `<div class="small">Coche au fur et à mesure que tu caches (et pense à tout récupérer après la partie !)</div>
+      <div class="clues">${[...D.codes.map(c => [c.code, c.ou]), [D.dinde.code, '🦃 La dinde : ' + D.dinde.ou]].map(([code, ou]) =>
+        `<button class="clue check ${C[code] ? 'sel' : ''}" data-c="${esc(code)}"><i>${C[code] ? '☑' : '☐'}</i> <b>${esc(code)}</b><br>${esc(ou)}</button>`).join('')}</div>`; };
+  const pageVote = () => { if (t < 3) return `<div class="clue locked">🔒 Les votes se notent au ${TOURS[3]}.</div>`;
+    const U = LS.get(P, {});
+    return `<div class="small">Chacun annonce à voix haute qui il accuse : touche son nom pour noter son vote.</div>
+      <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
+      <button class="btn" id="pod">🏆 Afficher le podium</button>`; };
+  const PG = pager(s.querySelector('#pgr'), [pageTour, pageCache, pageVote], { tabs: ['⏱️ Minuteur', '📦 Cachettes', '🗳️ Votes'], swipe: false, start: t === 3 ? 2 : 0, onShow: (k, pg) => {
+    clearInterval(iv);
+    if (k === 0) {
+      const tm = pg.querySelector('#tm'), go = pg.querySelector('#go');
+      const paint = () => { const T = LS.get(timerKey(), { left: TOUR_MS, end: null }), l = timerLeft(); tm.textContent = mmss(l); tm.classList.toggle('fini', !l);
+        go.textContent = T.end && l ? '⏸ Pause' : '▶️ Démarrer';
+        if (T.end && !l && !T.rang) { LS.set(timerKey(), { ...T, rang: true }); sfx.gobble(); buzz([200, 100, 200, 100, 400]); } };
+      go.onclick = () => { ac(); const T = LS.get(timerKey(), { left: TOUR_MS, end: null });
+        LS.set(timerKey(), T.end ? { left: timerLeft(), end: null } : { left: T.left || TOUR_MS, end: Date.now() + (T.left || TOUR_MS) }); paint(); };
+      pg.querySelector('#rz').onclick = () => { ac(); LS.set(timerKey(), { left: TOUR_MS, end: null }); paint(); };
+      paint(); iv = setInterval(paint, 500);
+    }
+    if (k === 1) pg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const C = LS.get('cache:' + norm(partie()), {}); C[b.dataset.c] = !C[b.dataset.c]; LS.set('cache:' + norm(partie()), C); tone(600, 0.04, 'triangle', 0.08);
+      b.classList.toggle('sel', C[b.dataset.c]); b.querySelector('i').textContent = C[b.dataset.c] ? '☑' : '☐'; });
+    if (k === 2 && t === 3) {
+      pg.querySelectorAll('[data-v]').forEach(b => b.onclick = () => noteVote(b.dataset.v, () => PG.show(2)));
+      pg.querySelector('#pod').onclick = () => confirmBox('Tout le monde a vu sa grande révélation ? On affiche le podium !', () => leave(podium));
+    }
+  } });
+  bindBack(s);
+}
+function noteVote(nom, done) {
+  const P = 'urne:' + norm(partie()), U = LS.get(P, {}), v = U[nom] || {}; let qui = v.qui, dinde = !!v.dinde;
+  const o = document.createElement('div'); o.className = 'modal';
+  o.innerHTML = `<div class="card"><div class="newtitle">${esc(nom)} accuse…</div>
+    <div class="pick">${D.joueurs.filter(j => j.nom !== nom).map(j => `<button class="btn ghost ${qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
+    <button class="link check ${dinde ? 'sel' : ''}" id="dd">${dinde ? '☑' : '☐'} 🦃 A retrouvé la dinde</button>
+    <div class="col"><button class="btn" id="y">Noter</button><button class="link" id="n">Annuler</button></div></div>`;
+  document.body.appendChild(o); onCleanup(() => o.remove());
+  o.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qui = b.dataset.q; o.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.04, 'triangle', 0.08); });
+  const dd = o.querySelector('#dd'); dd.onclick = () => { dinde = !dinde; dd.classList.toggle('sel', dinde); dd.textContent = (dinde ? '☑' : '☐') + ' 🦃 A retrouvé la dinde'; };
+  o.querySelector('#y').onclick = () => { U[nom] = { qui, dinde }; LS.set(P, U); o.remove(); sfx.pop(); done(); };
+  o.querySelector('#n').onclick = () => o.remove();
+}
+
+/* --- Le podium (sur le téléphone de l'organisateur, après la révélation) --- */
+function podium() {
+  setScene('maison', 'cam-zoom');
+  const G = setup(partie()), U = LS.get('urne:' + norm(partie()), {}), V = G.culprit;
+  const votants = Object.keys(U).filter(n => n !== V && U[n].qui);
+  const compte = {}; Object.values(U).forEach(v => { if (v.qui) compte[v.qui] = (compte[v.qui] || 0) + 1; });
+  const justes = votants.filter(n => U[n].qui === V), grands = justes.filter(n => U[n].dinde), fins = justes.filter(n => !U[n].dinde);
+  const dindes = Object.keys(U).filter(n => U[n].dinde);
+  const max = Math.max(1, ...Object.values(compte));
+  const tort = Object.entries(compte).filter(([n]) => n !== V).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  const gagne = justes.length * 2 <= votants.length;
+  const s = screen(`<div id="pgr"></div><button class="back" id="back">← Retour à l'enquête</button>`, 'fit');
+  pager(s.querySelector('#pgr'), [
+    `<div class="place">🗳️ Le dépouillement</div>
+     <div class="bars-v">${Object.entries(compte).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<div class="barv ${n === V ? 'v' : ''}"><b>${esc(n)}${n === V ? ' 🦃' : ''}</b><span style="width:${k / max * 100}%">${k}</span></div>`).join('') || '<div class="clue">Aucun vote noté…</div>'}</div>`,
+    `<div class="place">🏆 Le podium</div>
+     <div class="card verdict">${gagne ? `😈 <b>${esc(V)}</b> s'en sort ! Seulement ${justes.length} voix sur ${votants.length} : le voleur gagne !` : `🚔 <b>${esc(V)}</b> est démasqué·e par ${justes.length} voix sur ${votants.length} !`}</div>
+     <div class="clues">
+       <div class="clue">🏆 <b>Grand${grands.length > 1 ? 's' : ''} détective${grands.length > 1 ? 's' : ''}</b> (voleur + dinde) : ${grands.length ? list(grands) : 'personne…'}</div>
+       <div class="clue">🕵️ <b>Fins limiers</b> (voleur démasqué) : ${fins.length ? list(fins) : 'personne…'}</div>
+       <div class="clue">🦃 <b>Dinde retrouvée par</b> : ${dindes.length ? list(dindes) : 'personne !'}</div>
+       ${tort ? `<div class="clue">🎭 <b>Le plus soupçonné à tort</b> : ${esc(tort[0])} (${tort[1]} voix)</div>` : ''}
+     </div>`], { start: 0 });
+  setTimeout(() => { sfx.win(); confetti(100); }, 400);
+  s.querySelector('#back').onclick = () => leave(tableau);
 }
 function askWord(k, ok) {
   const o = document.createElement('div'); o.className = 'modal';
@@ -445,7 +604,7 @@ function rumeurs() {
   if (p.nom === G.culprit) mine.push(...fakeRumors(G).filter(r => r.k <= t));
   mine.sort((a, b) => a.k - b.k);
   const s = screen(`<h1>🗣️ Les rumeurs</h1>
-    <div class="hint">Ce qu'on t'a glissé à l'oreille… Attention, une rumeur peut être fausse !<span class="small">Chaque objet, bruit ou trace correspond à <b>une seule personne</b>. Libre à toi de partager… ou pas 😏</span></div>
+    <div class="hint">Ce qu'on t'a glissé à l'oreille… Attention, une rumeur peut être fausse !<span class="small">🤝 Règle d'or : une rumeur ne se montre <b>qu'en échange d'une autre</b> !</span></div>
     <div id="pgr"></div>${backBtn}`, 'fit');
   const ks = [1, 2, 3].filter(k => k <= t);
   pager(s.querySelector('#pgr'), ks.map(k => () => { const rs = mine.filter(r => r.k === k);

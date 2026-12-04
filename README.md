@@ -35,8 +35,19 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
    **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
 5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
    puis **la remet exactement en place** sans rien dire.
-6. **À la fin du tour 3** : chacun accuse dans « Accuser », puis tout le monde lance **« La grande révélation »** en même temps 🎬.
-   🏆 Grand détective = le bon voleur **et** la dinde retrouvée.
+6. **À la fin du tour 3** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
+   Benoit note les votes dans son **Tableau de bord** (onglet 🗳️ Votes, en cochant 🦃 pour ceux qui ont retrouvé la dinde).
+7. Tout le monde lance **« La grande révélation »** en même temps 🎬, puis Benoit affiche **le podium** :
+   le dépouillement, le voleur (il **gagne si la majorité se trompe**), les grands détectives (voleur + dinde),
+   les fins limiers, et le plus soupçonné à tort.
+
+### Les nouveautés de l'appli
+- **❓ Règles** : 4 pages expliquées après l'intro, à revoir à tout moment depuis le menu.
+- **📓 Mon calepin** : chacun marque chaque suspect (suspect, innocent) et prend des notes.
+- **Quoi de neuf ?** : au début des tours 2 et 3, une fenêtre résume ce qui a changé.
+- **Aa** (en haut à droite) : texte plus gros.
+- **🎩 Tableau de bord** (Benoit seulement) : minuteur de 15 min par tour, liste des cachettes à cocher, votes et podium.
+- **🤝 Règle d'or** : une rumeur ne se montre **qu'en échange d'une autre**.
 
 ### Ce qu'il faut préparer
 | Quoi | Où | Écrit dessus | Énigme dans l'appli |
