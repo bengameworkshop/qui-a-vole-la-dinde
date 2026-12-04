@@ -140,18 +140,30 @@ function setup(partie) {
   const RC = D.rumeursCachette || { vraies: [], fausses: [] };
   const rumors = {
     1: [{ txt: `${cap(D.bebe)} aurait été vue avec de la sauce plein les joues et une plume dans les cheveux…`, to: pick(3) },
-        { txt: RC.vraies[0], to: pick(3, [culprit]) },
+        { txt: RC.vraies[0], to: pick(3, [culprit]), ex: [culprit] },
         { txt: RC.fausses[0], to: pick(3) }],
-    2: [{ txt: C.trace, to: pick(2, [culprit]) },
-        { txt: D.joueurs.find(j => j.nom === leurre).trace, to: pick(2, [culprit, leurre]), fausse: true },
-        { txt: `Il paraît que ${faux} a disparu un bon moment au moment du vol… Très louche !`, to: pick(3, [faux]) },
-        { txt: RC.vraies[1], to: pick(2, [culprit]) },
+    2: [{ txt: C.trace, to: pick(2, [culprit]), ex: [culprit] },
+        { txt: D.joueurs.find(j => j.nom === leurre).trace, to: pick(2, [culprit, leurre]), ex: [culprit, leurre], fausse: true },
+        { txt: `Il paraît que ${faux} a disparu un bon moment au moment du vol… Très louche !`, to: pick(3, [faux]), ex: [faux] },
+        { txt: RC.vraies[1], to: pick(2, [culprit]), ex: [culprit] },
         { txt: RC.fausses[1], to: pick(2) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
-        { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${moitie(C.cam.voit, R)}.`, to: pick(2, [culprit]) },
+        { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${moitie(C.cam.voit, R)}.`, to: pick(2, [culprit]), ex: [culprit] },
         { txt: RC.fausses[2], to: pick(2) }],
   };
   [1, 2, 3].forEach(k => { rumors[k] = rumors[k].filter(r => r.txt); });
+  // personne ne reste sans rumeur : au moins 1 par tour (2 pour l'organisateur, qui n'a pas les codes).
+  // Le voleur compte ses fausses rumeurs (tours 2 et 3). Tri déterministe : même résultat sur tous les téléphones.
+  [1, 2, 3].forEach(k => {
+    const L = rumors[k];
+    P.forEach(n => {
+      const need = isOrga(n) ? 2 : 1;
+      let have = L.filter(r => r.to.includes(n)).length + (n === culprit && k > 1 ? 1 : 0);
+      const cands = L.map((r, i) => ({ r, i })).filter(({ r }) => !r.to.includes(n) && !(r.ex || []).includes(n))
+        .sort((a, b) => a.r.to.length - b.r.to.length || a.i - b.i);
+      for (const { r } of cands) { if (have >= need) break; r.to.push(n); have++; }
+    });
+  });
   const duo = shuffle([culprit, lone], R);   // bonus des 3 pièces : il reste ces deux-là
   return { culprit, faux, lone, where, groups, cleared, rumors, leurre, duo };
 }
@@ -263,7 +275,7 @@ function hub() {
     <div class="who">Enquêteur·rice : <b>${esc(p.nom)}</b> · partie <b>${esc(partie())}</b></div>
     <div class="menu">
       <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche secrète</b><small>À lire discrètement</small></button>
-      <button class="tile" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${myRumors.length ? myRumors.length + ' reçue' + (myRumors.length > 1 ? 's' : '') : 'Aucune pour l\'instant'}</small></button>
+      <button class="tile ${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>
       <button class="tile" data-go="camera"><span>📹</span><b>Caméra du Bois Rouelle</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
       <button class="tile" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${nFound} / ${D.codes.length} trouvée${nFound > 1 ? 's' : ''}</small></button>
       ${t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
@@ -365,6 +377,7 @@ function fiche() {
 /* --- Rumeurs --- */
 function rumeurs() {
   setScene('pipi');
+  LS.set('vuRum:' + norm(partie()) + ':' + me().nom, tour());
   const G = setup(partie()), p = me(), t = tour();
   const mine = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
   if (p.nom === G.culprit) mine.push(...fakeRumors(G).filter(r => r.k <= t));
