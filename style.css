@@ -142,3 +142,9 @@ h1, .hint, .small, .place, .who, .err { text-shadow: 0 2px 10px rgba(0,0,0,.8); 
 .tuner input[type=range] { width: 100%; accent-color: #5fd38a; height: 30px; touch-action: none; }
 .bars { font-family: monospace; color: #6a8; letter-spacing: -1px; font-size: 16px; }
 .bars.hot { color: #7fff9a; text-shadow: 0 0 8px #3f3; }
+
+.card.orga { width: min(92vw, 440px); font-size: 14.5px; }
+.mot { font-family: Georgia, serif; letter-spacing: 2px; color: var(--or); font-size: 1.15em; }
+.modal .mot { color: var(--rouge); }
+.motin { width: 100%; margin-top: 12px; border: 0; border-bottom: 2px dashed var(--rouge); background: transparent; outline: none; text-align: center;
+  font-family: Georgia, serif; font-size: 26px; font-weight: 700; letter-spacing: 3px; color: var(--rouge); -webkit-user-select: text; user-select: text; text-transform: uppercase; }

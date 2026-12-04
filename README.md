@@ -14,59 +14,67 @@ Le 24 décembre à 19 h, la dinde aux marrons a disparu de la cuisine… Le vole
 
 ---
 
-## 2. Comment se joue une partie (environ 1 h 30, pendant le repas)
+## 2. Comment se joue une partie (pendant l'apéro, environ 45 min)
 
-1. **Au début** : chacun ouvre le lien, touche son prénom, puis **tape le code de partie** annoncé à voix haute par le meneur
-   (n'importe quel mot, par exemple `MARRON`). Tout le monde doit taper **exactement le même**.
-   → C'est ce code qui tire au sort le voleur, les alibis, la cachette… Même le meneur ne sait pas qui est coupable !
+**Le but :** retrouver la dinde (une vraie fausse dinde est cachée dans la maison !) et démasquer le voleur.
+
+1. **Au début** : chacun ouvre le lien, touche son prénom, puis tape le **code de partie** annoncé par l'organisateur
+   (n'importe quel mot, par exemple `REVEILLON`). Tout le monde doit taper **exactement le même**.
+   C'est ce code qui tire au sort le voleur, les alibis, les rumeurs… Même l'organisateur ne sait pas qui est coupable !
 2. **Intro** : la découverte du vol, puis chacun lit sa **fiche secrète**, en gardant le doigt appuyé, à l'abri des regards 🤫.
-3. **3 tours** : 🥂 l'apéro, 🍽️ le plat, 🍰 le dessert. Quand tout le monde est prêt, quelqu'un appuie sur
-   « Passer au tour suivant » **sur chaque téléphone**.
-   À chaque tour : de nouvelles **rumeurs** arrivent (certaines sont fausses !) et l'image de la **caméra** s'améliore :
-   floue à l'apéro, pixelisée au plat, et au dessert il faut **régler le signal** (3 boutons, avec un indicateur de signal)
-   pour obtenir l'image nette. Chacun doit la régler sur son propre téléphone.
-4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. Une **énigme pour trouver chaque cachette** apparaît dans l'appli
-   (n°1 dès l'apéro, n°2 et n°3 à partir du plat). Chaque code tapé dans l'appli donne un indice d'enquête,
-   visible seulement par celui qui l'a trouvé. **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
+3. **3 tours d'environ 15 minutes.** C'est **l'organisateur (Benoit)** qui mène le rythme :
+   - il appuie sur « Passer au tour suivant » sur son téléphone, et l'appli lui montre un **mot magique** ;
+   - il l'**annonce à voix haute** ;
+   - chacun appuie sur « Passer au tour suivant » et tape ce mot.
+     Personne ne peut sauter un tour en douce.
+   À chaque tour : de nouvelles **rumeurs** (certaines sont fausses !), et la **caméra** s'améliore : floue, puis pixelisée,
+   et au tour 3, il faut **régler le signal** (3 boutons) pour obtenir l'image nette.
+4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. Une **énigme** pour chacun apparaît dans l'appli
+   (n°1 dès le tour 1, n°2 et n°3 à partir du tour 2). Chaque code donne un indice, visible seulement par celui qui l'a trouvé.
+   **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
+5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
+   puis **la remet exactement en place** sans rien dire.
+6. **À la fin du tour 3** : chacun accuse dans « Accuser », puis tout le monde lance **« La grande révélation »** en même temps 🎬.
+   🏆 Grand détective = le bon voleur **et** la dinde retrouvée.
 
-### Les 3 codes à cacher
-| Mot à écrire sur le papier | Où le cacher | L'énigme affichée dans l'appli |
-|---|---|---|
-| **PLUME** | Toilettes, dans la boîte à papier toilette | « Le voleur est allé « réfléchir » au calme… dans la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻 » |
-| **TORCHON** | Buanderie, au-dessus de la machine à laver | « Le linge sale se lave en famille… Là où les torchons tournent en rond, lève les yeux au-dessus de celle qui essore 🌀 » |
-| **CALVA** | Dans la pirogue, sous la bouteille de calva | « Un trésor normand se cache toujours près de l'eau-de-vie de pomme… Monte à bord de l'embarcation qui ne navigue jamais, et soulève la bouteille 🛶🍎 » |
-5. **Au dessert** : chacun accuse dans « Accuser » : **qui**, **où** (la cachette) et **avec quoi** (le moyen de transport), façon « C'est Gilles, au grenier, avec la brouette ! ». Puis tout le monde lance **« La grande révélation »** en même temps 🎬.
+### Ce qu'il faut préparer
+| Quoi | Où | Écrit dessus | Énigme dans l'appli |
+|---|---|---|---|
+| 🦃 La fausse dinde | dans le **sèche-linge** | `GLOUGLOU` | (aucune : les rumeurs, vraies et fausses, et la pièce n°1 orientent) |
+| Pièce n°1 | toilettes, dans la boîte à papier toilette | `FLOCON17` | « …la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻 » |
+| Pièce n°2 | dans le grainier, tiroir en haut à droite | `LUTIN42` | « Le meuble aux mille petits tiroirs, où l'on rangeait jadis les graines… celui tout en haut à droite 🌱 » |
+| Pièce n°3 | dans la pirogue, sous la bouteille de calva | `SAPIN08` | « …près de l'eau-de-vie de pomme… l'embarcation qui ne navigue jamais 🛶🍎 » |
+
+Les codes sont volontairement impossibles à deviner : il faut vraiment trouver le papier.
+
+### L'organisateur (Benoit)
+Il a caché la dinde et les codes : **il n'a pas accès aux pièces à conviction ni au code de la dinde** dans l'appli.
+Il joue quand même (il peut être le voleur !) et cherche seulement **qui** est coupable, en soutirant les infos aux autres.
 
 ### Les règles à annoncer
 - Les innocents disent la vérité sur leur alibi… **sauf pour protéger leur petit secret**.
 - Le voleur a le droit de mentir.
-- 🤫 **Conseil pour les codes cachés** : quand tu en trouves un, **regarde-le discrètement**, ne montre à personne où il est,
-  remets-le bien en place, et tape-le à l'abri des regards. Les autres doivent le trouver eux-mêmes !
+- 🤫 Quand tu trouves un code ou la dinde : **regarde discrètement**, ne montre à personne où c'est, remets tout en place,
+  et tape le code à l'abri des regards.
+
+### Comment on démasque le voleur
+- **Les alibis** : le voleur prétend avoir été avec quelqu'un qui, en réalité, était **seul**. Un **faux suspect** ment aussi
+  (il dévorait du foie gras au garde-manger).
+- **Les rumeurs** : au tour 2, la **vraie trace** du voleur circule… mais une **fausse piste** aussi. Au tour 3, un de ses signes distinctifs.
+- **La caméra** (tour 3, signal réglé) : les deux signes distinctifs du voleur. Chaque indice correspond à **une seule personne**.
+- **Les pièces à conviction** : n°1 → la dinde est au rez-de-chaussée ; n°2 → 4 innocents ; n°3 → le faux suspect blanchi ; les 3 → 2 suspects.
+- **Bébé Line** apparaît dans une rumeur pour rire, mais elle ne fait pas partie des suspects.
 
 ### La boîte à outils du voleur 🎭
-Sur sa fiche, le voleur reçoit :
-- un **alibi de secours** si la personne de son faux alibi le contredit ;
-- des **fausses rumeurs** dans son écran « Rumeurs », qui accusent le faux suspect, identiques aux vraies : il peut montrer son téléphone comme « preuve » ;
-- une **caméra truquable** : un appui long (1 s) sur l'image de sa caméra montre les objets du faux suspect (sans aucun bouton visible) ;
-- des conseils pour bluffer avec les pièces à conviction.
-
-### Comment on peut trouver le voleur
-- Le voleur prétend avoir été avec la personne qui, en réalité, était **toute seule**. Les alibis ne collent pas !
-- Un **faux suspect** (innocent) ment aussi, pour cacher qu'il était au garde-manger en train de manger du foie gras.
-- **Bébé Line** apparaît dans une rumeur pour rire (« de la sauce plein les joues »… c'était de la compote 😄), mais elle ne fait pas partie des suspects.
-- Au 2ᵉ tour, la **vraie trace** du voleur circule… mais une **fausse piste** (la trace d'un autre innocent) aussi ! À recouper avec les alibis.
-- La **caméra**, une fois le signal réglé au dessert, montre les deux signes distinctifs du voleur.
-- **Avec quoi ?** Au 2ᵉ tour, une rumeur donne la trace laissée (des roues, un chargement sur le dos, quelque chose traîné) : il reste 2 possibilités. La pièce à conviction n°1 contient la preuve qui tranche.
-- Les 3 codes : la direction de la cachette + la preuve du moyen de transport, 4 innocents blanchis, le secret du faux suspect… et, avec les 3, le bonus décisif.
-
----
+Sur sa fiche : un **alibi de secours**, des **fausses rumeurs** dans son écran « Rumeurs » (identiques aux vraies, qui accusent
+le faux suspect), une **caméra truquable** (appui long d'1 s sur l'image) et des conseils pour éloigner les autres de la dinde.
 
 ## 3. Tester (mode test)
 
 👉 **https://bengameworkshop.github.io/qui-a-vole-la-dinde/?reset&test**
 
 En mode test, le menu de l'enquête affiche un **🧪 Panneau de test** qui montre :
-- le voleur, le faux suspect, la personne seule, la cachette, les innocents blanchis, les 3 codes cachés ;
+- le voleur, le faux suspect, la personne seule, la fausse piste, les innocents blanchis, les codes cachés, les mots magiques ;
 - des boutons pour **voir la partie avec la fiche de n'importe qui** et **sauter au tour 1, 2 ou 3** ;
 - « Nouvelle partie » pour essayer un autre code (et donc un autre voleur).
 
@@ -76,6 +84,7 @@ Liens pratiques :
 | `…/?reset&test` | Repart de zéro en mode test |
 | `…/?test&joueur=Gilles&partie=MARRON` | Directement dans la partie MARRON, en tant que Gilles |
 | `…/?test&tour=3` | Saute au tour 3 (accusation et révélation) |
+| `…/?test&joueur=Benoit` | Voir l'appli comme l'organisateur (mots magiques) |
 | `…/?reset&test=0` | Remet le téléphone comme neuf, sans mode test |
 
 ⚠️ Avant la vraie partie, sur ton téléphone : `…/?reset&test=0`, et **choisissez un code de partie que personne n'a testé**
@@ -85,11 +94,12 @@ Liens pratiques :
 
 ## 4. Personnaliser (`config.js`)
 
-- `codes` : les 3 mots-codes cachés dans la maison, l'**indice** pour trouver chacun, le tour où cet indice apparaît, et une note pour toi (où ils sont).
+- `codes` : les 3 codes cachés (mot, énigme, tour où l'énigme apparaît, et une note pour toi : où ils sont).
+- `dinde` : où est la dinde et le mot écrit sur son étiquette.
+- `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
+- `organisateur` : celui qui cache tout et fait passer les tours.
 - `lieux` : où chacun se trouvait à 19 h.
-- `cachettes` : les cachettes possibles de la dinde (jamais dans un des `lieux` !).
-- `joueurs` : pour chacun, sa présentation, ce que la caméra voit s'il est le voleur, la rumeur qui le trahit, son petit secret.
-- `moyens` : avec quoi la dinde a été transportée (par paires qui laissent la même trace).
-- `bebe`, `escapade` : la fausse suspecte et ce que fait le faux suspect.
+- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, son petit secret.
+- `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 
 Après une modification, il suffit de redéposer le fichier modifié sur GitHub.

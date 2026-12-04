@@ -5,21 +5,42 @@
 window.DINDE = {
 
   // Les 3 codes cachés dans la maison (pièces à conviction).
-  // « code » = le mot écrit sur le papier caché (en majuscules, sans accent conseillé).
-  // « tour »   = à partir de quel tour l'indice pour le trouver apparaît (1 apéro, 2 plat, 3 dessert).
+  // « code »   = le mot écrit sur le papier caché (volontairement impossible à deviner).
+  // « tour »   = à partir de quel tour l'énigme pour le trouver apparaît (1, 2 ou 3).
   // « indice » = la phrase qui aide à trouver la cachette du code (montrée à tous dans « Pièces à conviction »).
   // « ou »     = note pour toi seulement (pièce, objet) : n'apparaît pas dans le jeu.
   codes: [
-    { code: "PLUME",   nom: "Une plume de dinde",          tour: 1,
+    { code: "FLOCON17", nom: "Une plume de dinde",            tour: 1,
       indice: "Le voleur est allé « réfléchir » au calme… dans la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻",
       ou: "Toilettes, dans la boîte à papier toilette" },
-    { code: "TORCHON", nom: "Un torchon taché de sauce",   tour: 2,
-      indice: "Le linge sale se lave en famille… Là où les torchons tournent en rond, lève les yeux au-dessus de celle qui essore 🌀",
-      ou: "Buanderie, au-dessus de la machine à laver" },
-    { code: "CALVA",   nom: "Une étiquette collante de calva", tour: 2,
+    { code: "LUTIN42",  nom: "Un torchon taché de sauce",     tour: 2,
+      indice: "Le meuble aux mille petits tiroirs, où l'on rangeait jadis les graines… Ouvre celui tout en haut à droite 🌱",
+      ou: "Dans le grainier, tiroir en haut à droite" },
+    { code: "SAPIN08",  nom: "Une étiquette collante de calva", tour: 2,
       indice: "Un trésor normand se cache toujours près de l'eau-de-vie de pomme… Monte à bord de l'embarcation qui ne navigue jamais, et soulève la bouteille 🛶🍎",
       ou: "Dans la pirogue, sous la bouteille de calva" },
   ],
+
+  // LA DINDE (une vraie fausse dinde cachée dans la maison !)
+  //   code = le mot écrit sur l'étiquette accrochée à la dinde : celui qui la trouve le tape dans l'appli.
+  dinde: { ou: "dans le sèche-linge", code: "GLOUGLOU" },
+
+  // Les rumeurs sur la cachette : des vraies (vers le sèche-linge) et des fausses pistes
+  rumeursCachette: {
+    vraies: [
+      "Vers 19 h 10, quelqu'un a entendu claquer… un hublot. 🤔",
+      "Une drôle d'odeur de lessive… et de dinde rôtie flottait dans le couloir.",
+    ],
+    fausses: [
+      "Quelqu'un a entendu un tintement de vaisselle vers 19 h… comme si on rangeait quelque chose dans le meuble.",
+      "Des pas ont été entendus à l'étage, du côté de la salle de bain… La baignoire, peut-être ?",
+      "Le lit de l'étage a l'air drôlement bombé ce soir…",
+    ],
+  },
+
+  // L'organisateur : il a caché les codes et la dinde, il ne peut donc pas les utiliser dans l'appli.
+  // C'est lui qui fait passer les tours en annonçant les « mots magiques ».
+  organisateur: "Benoit",
 
   // Les lieux où chacun se trouvait à 19 h, quand la dinde a disparu de la cuisine
   lieux: [
@@ -29,33 +50,7 @@ window.DINDE = {
     "dans le pré, près du panneau « Pipi dans les champs »",
   ],
 
-  // Les cachettes possibles de la dinde (une est tirée au sort).
-  // Important : jamais dans un des « lieux » ci-dessus, sinon les innocents présents auraient vu le voleur !
-  //   zone = ce qu'affiche la caméra ; fond = décor de la caméra
-  cachettes: [
-    { ou: "dans le coffre de la voiture, sous une bâche",      zone: "COUR",     fond: "coucher2" },
-    { ou: "au grenier, dans la vieille malle",                  zone: "GRENIER",  fond: "maison2" },
-    { ou: "dans le cabanon à outils, au fond du jardin",        zone: "CABANON",  fond: "boites" },
-    { ou: "sous l'escalier, dans le placard à balais",          zone: "ENTRÉE",   fond: "maison" },
-  ],
 
-  // AVEC QUOI la dinde a été transportée (un moyen est tiré au sort).
-  // Ils vont par paires qui laissent la même « trace » (rumeur du 2e tour) ;
-  // la « preuve » (pièce à conviction n°1) permet de trancher.
-  moyens: [
-    { quoi: "la brouette",                trace: "Cette nuit-là, on a entendu un grincement de roues dans l'allée…",
-      preuve: "Une seule trace de roue, bien droite, qui mène jusqu'à la cachette." },
-    { quoi: "la poussette de bébé Line",  trace: "Cette nuit-là, on a entendu un grincement de roues dans l'allée…",
-      preuve: "Quatre petites traces de roues… et une tétine tombée par terre !" },
-    { quoi: "la hotte du Père Noël",      trace: "On a aperçu quelqu'un avec un gros chargement sur le dos…",
-      preuve: "Une fausse barbe blanche accrochée à une branche, sur le chemin de la cachette." },
-    { quoi: "le sac de sport",            trace: "On a aperçu quelqu'un avec un gros chargement sur le dos…",
-      preuve: "Une chaussette de sport abandonnée… et une odeur de vestiaire sur le chemin de la cachette." },
-    { quoi: "la luge",                    trace: "Quelque chose a été traîné sur le sol jusqu'à la cachette…",
-      preuve: "Deux longues traces parallèles, bien lisses, qui glissent jusqu'à la cachette." },
-    { quoi: "le tapis du salon",          trace: "Quelque chose a été traîné sur le sol jusqu'à la cachette…",
-      preuve: "Le tapis du salon a disparu… et des brins de laine traînent jusqu'à la cachette." },
-  ],
 
   // La fausse suspecte du début
   bebe: "bébé Line",
