@@ -320,7 +320,7 @@ function confirmBox(msg, yes) {
   o.querySelector('#n').onclick = () => o.remove();
   onCleanup(() => o.remove());
 }
-const backBtn = '<button class="back" id="back" aria-label="Retour à l\'enquête">← Enquête</button>';
+const backBtn = '<button class="back" id="back">← Retour à l\'enquête</button>';
 const bindBack = s => { s.querySelector('#back').onclick = () => { ac(); leave(hub); }; };
 
 /* --- Fiche secrète (à lire en gardant le doigt appuyé) --- */
@@ -385,7 +385,7 @@ function rumeurs() {
   mine.sort((a, b) => a.k - b.k);
   const s = screen(`<h1>🗣️ Les rumeurs</h1>
     <div class="hint">Ce qu'on t'a glissé à l'oreille…<br><span class="small">Attention, une rumeur peut être fausse !<br>Chaque objet, bruit ou trace évoqué correspond à <b>une seule personne</b> de la famille.</span></div>
-    <div class="clues">${mine.length ? mine.map(r => `<div class="clue"><small>${TOURS[r.k]}</small><br>« ${esc(r.txt)} »</div>`).join('')
+    <div class="clues bubbles">${mine.length ? mine.map(r => `<div class="clue"><small>${TOURS[r.k]}</small>« ${esc(r.txt)} »</div>`).join('')
       : '<div class="clue">Personne ne t\'a rien dit… pour l\'instant. De nouvelles rumeurs arrivent à chaque tour.</div>'}</div>
     <div class="small">Libre à toi de les partager… ou pas 😏</div>${backBtn}`, 'scroll');
   bindBack(s);
@@ -637,7 +637,7 @@ function reveal() {
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
         <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
       </div>
-      <button class="back" id="back" aria-label="Retour à l'enquête">← Enquête</button>`, 'scroll');
+      <button class="back" id="back">← Retour à l'enquête</button>`, 'scroll');
     s2.querySelector('#back').onclick = () => leave(hub);
   }, 2800);
 }
@@ -656,7 +656,7 @@ function testPanel() {
     <div class="hint">Aller au tour…</div>
     <div class="row">${[1, 2, 3].map(k => `<button class="btn ghost" data-t="${k}">${k}</button>`).join('')}</div>
     <button class="btn ghost" id="new">🎲 Nouvelle partie (autre code)</button>
-    <button class="back" id="back" aria-label="Retour à l'enquête">← Enquête</button>`, 'scroll');
+    <button class="back" id="back">← Retour à l'enquête</button>`, 'scroll');
   s.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { LS.set('joueur', b.dataset.j); LS.set('intro:' + norm(partie()) + ':' + b.dataset.j, true); leave(hub); });
   s.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { LS.set(tourKey(), +b.dataset.t); leave(hub); });
   s.querySelector('#new').onclick = () => { LS.set('partie', null); leave(start); };
