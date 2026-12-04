@@ -67,7 +67,7 @@ const sfx = {
 /* ---------------- Ambiance : neige, décors, profondeur ---------------- */
 (function snow() {
   const el = document.getElementById('snow');
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 16; i++) {
     const f = document.createElement('i'); f.className = 'flake'; f.textContent = Math.random() < 0.3 ? '❄' : '•';
     f.style.cssText = `left:${rand(0, 100)}%;font-size:${rand(6, 16)}px;animation-duration:${rand(9, 18)}s;animation-delay:${-rand(0, 18)}s;--dx:${rand(-40, 40)}px;opacity:${rand(.3, .8)}`;
     el.appendChild(f);
@@ -81,7 +81,12 @@ function setScene(name, cam) {
   setTimeout(() => { while (BG.children.length > 1) BG.firstElementChild.remove(); }, 1300);
 }
 const ROOT = document.documentElement;
-function tilt(x, y) { x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); ROOT.style.setProperty('--tx', (x * 14) + 'px'); ROOT.style.setProperty('--ty', (y * 10) + 'px'); }
+const SNOW = document.getElementById('snow'); let tiltXY = null;
+function tilt(x, y) {   // une seule mise à jour par image, directement sur les deux calques (pas de recalcul de toute la page)
+  const first = !tiltXY; tiltXY = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))];
+  if (first) requestAnimationFrame(() => { const [a, b] = tiltXY; tiltXY = null;
+    BG.style.transform = `translate(${a * 14}px, ${b * 10}px) scale(1.06)`; SNOW.style.transform = `translate(${a * -22}px, ${b * -16}px)`; });
+}
 let tiltOn = false;
 function enableTilt() {
   if (tiltOn) return;
@@ -118,7 +123,61 @@ function screen(html, cls = '') {
   app.scrollTop = 0;
   return app.firstElementChild;
 }
-function leave(cb, delay = 0) { setTimeout(() => { const s = app.firstElementChild; if (s) s.classList.add('out'); setTimeout(cb, 300); }, delay); }
+function leave(cb, delay = 0) { setTimeout(() => { const s = app.firstElementChild; if (s) s.classList.add('out'); setTimeout(cb, 140); }, delay); }
+
+/* Des pages qu'on tourne (flèches, onglets ou glissement du doigt) : tout tient sur l'écran, sans faire défiler. */
+function pager(host, pages, o = {}) {
+  let i = Math.max(0, Math.min(o.start || 0, pages.length - 1));
+  host.classList.add('pager');
+  host.innerHTML = (o.tabs ? `<div class="tabs">${o.tabs.map((t, k) => `<button class="tab" data-p="${k}">${t}</button>`).join('')}</div>` : '')
+    + `<div class="page ${o.pageClass || ''}"></div>`
+    + (!o.tabs && pages.length > 1 ? `<div class="pnav"><button class="pbtn" data-d="-1" aria-label="Page précédente">‹</button>
+        <span class="dots">${pages.map((_, k) => `<i data-p="${k}"></i>`).join('')}</span>
+        <button class="pbtn" data-d="1" aria-label="Page suivante">›</button></div>` : '');
+  const pg = host.querySelector('.page');
+  const show = k => {
+    i = Math.max(0, Math.min(pages.length - 1, k));
+    pg.innerHTML = typeof pages[i] === 'function' ? pages[i]() : pages[i]; pg.scrollTop = 0;
+    host.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', +b.dataset.p === i));
+    host.querySelectorAll('[data-d]').forEach(b => { b.disabled = (+b.dataset.d < 0 ? i === 0 : i === pages.length - 1); });
+    pg.classList.remove('turn'); void pg.offsetWidth; pg.classList.add('turn');
+    if (o.onShow) o.onShow(i, pg);
+  };
+  host.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { ac(); tone(520, 0.04, 'triangle', 0.06); show(+b.dataset.p); });
+  host.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { ac(); tone(520, 0.04, 'triangle', 0.06); show(i + +b.dataset.d); });
+  if (o.swipe !== false && pages.length > 1) {
+    let x0 = null;
+    pg.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    pg.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 60) show(i + (dx < 0 ? 1 : -1)); });
+  }
+  show(i);
+  return { show, get i() { return i; }, page: pg };
+}
+
+/* Installer l'appli sur l'écran d'accueil */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installBtn = () => installed() ? '' : `<button class="link install" id="inst">📲 Installer l'appli</button>`;
+function bindInstall(s) {
+  const b = s.querySelector('#inst'); if (!b) return;
+  b.onclick = async () => {
+    ac();
+    if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); const r = await ev.userChoice.catch(() => ({})); if (r.outcome === 'accepted') b.remove(); return; }
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const msg = ios
+      ? `<b>Sur iPhone</b>, Apple ne permet pas d'installer avec un bouton.<br><br>Dans <b>Safari</b> : touche <b>Partager</b> (le carré avec une flèche ⬆️), puis <b>« Sur l'écran d'accueil »</b>.`
+      : /Android/.test(ua)
+        ? `Ouvre le menu <b>⋮</b> du navigateur (en haut à droite), puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.`
+        : `Dans <b>Chrome</b> ou <b>Edge</b>, clique sur l'icône d'installation à droite de la barre d'adresse (un petit écran avec une flèche), ou menu <b>⋮</b> › <b>« Installer »</b>.`;
+    infoBox('📲 ' + msg);
+  };
+}
+function infoBox(msg) {
+  const o = document.createElement('div'); o.className = 'modal';
+  o.innerHTML = `<div class="card">${msg}<div class="col" style="margin-top:16px"><button class="btn" id="y">OK</button></div></div>`;
+  document.body.appendChild(o); o.querySelector('#y').onclick = () => o.remove(); onCleanup(() => o.remove());
+}
 
 /* ================= LE TIRAGE DE LA PARTIE =================
    Tout est calculé à partir du « code de partie » : tous les téléphones qui tapent
@@ -204,8 +263,10 @@ function nameScreen() {
   const s = screen(`
     <div class="place">Noël au Bois Rouelle</div>
     <h1>Qui a volé<br>la dinde ? 🦃</h1>
-    <div class="hint">Une enquête en famille.<br>D'abord… qui es-tu ?</div>
-    <div class="pick">${D.joueurs.map((j, i) => `<button class="btn ghost" data-i="${i}">${esc(j.nom)}</button>`).join('')}</div>`);
+    <div class="hint">Une enquête en famille. D'abord… qui es-tu ?</div>
+    <div class="pick">${D.joueurs.map((j, i) => `<button class="btn ghost" data-i="${i}">${esc(j.nom)}</button>`).join('')}</div>
+    ${installBtn()}`, 'fit');
+  bindInstall(s);
   s.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     ac(); sfx.pop(); enableTilt(); LS.set('joueur', D.joueurs[+b.dataset.i].nom); leave(start);
   });
@@ -216,7 +277,7 @@ function partieScreen() {
   setScene('maison');
   const s = screen(`
     <h1>🎲 Code<br>de la partie</h1>
-    <div class="hint">Le meneur annonce un mot à voix haute<br>(par exemple <b>MARRON</b>).<br>Tout le monde tape <b>exactement le même</b>.</div>
+    <div class="hint">Le meneur annonce un mot à voix haute (par exemple <b>MARRON</b>). Tout le monde tape <b>exactement le même</b>.</div>
     <div class="tag"><input id="code" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="MARRON" enterkeyhint="go"></div>
     <div class="err" id="err"></div>
     <button class="btn" id="ok">C'est parti ! 🔍</button>
@@ -273,19 +334,18 @@ function hub() {
     <div class="place">Qui a volé la dinde ? 🦃</div>
     <ol class="tourbar" aria-label="Tours">${[1, 2, 3].map(k => `<li class="${k === t ? 'on' : k < t ? 'done' : ''}"><i>${k < t ? '✓' : k}</i><span>Tour ${k}</span></li>`).join('')}</ol>
     <div class="who">Enquêteur·rice : <b>${esc(p.nom)}</b> · partie <b>${esc(partie())}</b></div>
-    <div class="menu">
-      <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche secrète</b><small>À lire discrètement</small></button>
+    <div class="menu grid">
+      <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche</b><small>À lire discrètement</small></button>
       <button class="tile ${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>
-      <button class="tile" data-go="camera"><span>📹</span><b>Caméra du Bois Rouelle</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
+      <button class="tile" data-go="camera"><span>📹</span><b>Caméra</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
       ${(() => { const open = t, seen = LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0), nw = !isOrga(p.nom) && open > seen;
         return `<button class="tile ${nw ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${isOrga(p.nom) ? 'Réservé aux autres joueurs' : nw ? '🆕 Nouvelle énigme !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`; })()}
-      ${t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
+      ${t === 3 ? `<button class="tile gold wide" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
     </div>
-    ${isOrga(p.nom) ? `<div class="card tip orga">🎅 <b>Tu es l'organisateur.</b> ${t < 3 ? `Quand c'est le moment (environ 15 min par tour), appuie sur « Passer au tour ${t + 1} », puis annonce à voix haute le mot magique.` : 'Dernier tour ! Quand tout le monde a voté, lancez la révélation ensemble.'}
-      ${t >= 2 ? `<br>Mot du tour 2 : <b class="mot">${motDuTour(2)}</b>` : ''}${t >= 3 ? `<br>Mot du tour 3 : <b class="mot">${motDuTour(3)}</b>` : ''}</div>` : ''}
+    ${isOrga(p.nom) ? `<div class="card tip orga">🎅 <b>Organisateur :</b> ${t < 3 ? `vers 15 min, passe au tour ${t + 1} et annonce le mot magique.` : 'quand tout le monde a voté, lancez la révélation ensemble.'}${t >= 2 ? ` Mots : <b class="mot">${motDuTour(2)}</b>${t >= 3 ? ` <b class="mot">${motDuTour(3)}</b>` : ''}` : ''}</div>` : ''}
     ${t < 3 ? `<button class="btn ghost" id="next">⏭ Passer au ${TOURS[t + 1]}</button>` : `<button class="btn" id="reveal">🎬 La grande révélation</button>`}
-    <button class="link" id="sw">👥 Changer de joueur</button>
-    ${TEST ? '<button class="link" id="test">🧪 Panneau de test</button>' : ''}`, 'scroll');
+    <div class="links"><button class="link" id="sw">👥 Changer de joueur</button>${installBtn()}${TEST ? '<button class="link" id="test">🧪 Test</button>' : ''}</div>`, 'fit');
+  bindInstall(s);
   s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); const f = { fiche, rumeurs, camera, codes, accuser }[b.dataset.go]; leave(() => f()); });
   const nx = s.querySelector('#next');
   if (nx) nx.onclick = () => {
@@ -324,51 +384,52 @@ const backBtn = '<button class="back" id="back">← Retour à l\'enquête</butto
 const bindBack = s => { s.querySelector('#back').onclick = () => { ac(); leave(hub); }; };
 
 /* --- Fiche secrète (à lire en gardant le doigt appuyé) --- */
-function ficheHTML(p, G) {
+function fichePages(p, G) {
   const j = p, lieu = i => D.lieux[i];
   const mates = n => Object.keys(G.where).filter(x => x !== n && x !== G.culprit && G.where[x] === G.where[n]);
-  let role, alibi, extra = '';
-  if (p.nom === G.culprit) {
-    role = `<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`;
-    alibi = `Cet après-midi, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.<br><br>
-      Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>
-      Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !`;
-    extra = `<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
-      <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et elle pourrait te reconnaître à : <b>${j.cam.voit}</b>.</div>
-      <div class="sec tools"><b>🎭 Ta boîte à outils de voleur</b>
-        <ul>
-          <li><b>Ton alibi de secours :</b> si ${G.lone} jure qu'il·elle était seul·e, réponds : « Tu étais tellement dans ton truc que tu ne m'as pas vu·e ! J'étais resté·e près de l'entrée. » Et décris le lieu (${lieu(G.where[G.lone])}) pour faire vrai.</li>
-          <li><b>Tes fausses rumeurs :</b> dans ton écran « Rumeurs », certaines rumeurs sont <b>fausses</b> et accusent ${G.faux}. Montre-les comme si on te les avait vraiment glissées à l'oreille.</li>
-          <li><b>Ta caméra truquée :</b> garde le doigt appuyé <b>une seconde</b> sur l'image de la caméra : elle montrera les objets de ${G.faux}. Refais-le pour revenir à la vraie image. Personne ne voit de bouton 😉</li>
-          <li><b>Les pièces à conviction :</b> la n°1 révèle que la dinde est au rez-de-chaussée : si tu la trouves, garde-la pour toi. La n°2 innocente 4 personnes, jamais toi : fais croire que tu l'as trouvée… et que ton nom est dedans !</li>
-          <li><b>Éloigne-les de la dinde :</b> parle du bruit de vaisselle, des pas à l'étage, du lit bizarrement bombé… et si quelqu'un traîne près de la buanderie, trouve-lui vite une autre occupation 😉</li>
-          <li><b>Joue l'enquêteur zélé :</b> interroge tout le monde sur son alibi, prends des notes, et pose beaucoup de questions à ${G.faux}.</li>
-        </ul></div>`;
-  } else {
-    role = `<div class="role good">😇 Tu es innocent·e</div>`;
-    if (p.nom === G.faux) {
-      alibi = `Tu n'as pas volé la dinde. Mais au moment du vol… <b>${D.escapade}</b>.<br>Tu préférerais mourir que de l'avouer : dis que tu n'as pas bougé <b>${lieu(G.where[p.nom])}</b>, avec ${list(mates(p.nom))}.`;
-    } else if (p.nom === G.lone) {
-      alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, <b>tout·e seul·e</b>. Personne n'est passé te voir, tu en es sûr·e.`;
-    } else {
-      const m = mates(p.nom);
-      alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, avec ${list(m)}.`;
-      if (m.includes(G.faux)) alibi += `<br>D'ailleurs, <b>${G.faux}</b> s'est absenté·e une dizaine de minutes… Bizarre.`;
-    }
-    extra = `<div class="sec"><b>🤐 Ton petit secret :</b> ${j.secret}</div>
-      <div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`;
-  }
-  return `<div class="persona">Tu es <b>${p.nom}</b>, ${j.titre}.</div>${role}<div class="sec">${alibi}</div>${extra}
-    <div class="rule">Règle : les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>
+  const head = role => `<div class="persona">Tu es <b>${p.nom}</b>, ${j.titre}.</div>${role}`;
+  const regles = `<div class="sec"><b>📏 La règle :</b> les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>
     <div class="howto">🔎 <b>Comment enquêter :</b> chaque indice (objet vu par la caméra, bruit, trace, rumeur…) correspond à <b>une seule personne de la famille</b>. À toi de deviner laquelle !</div>`;
+  if (p.nom === G.culprit) {
+    const outils = [
+      `<b>Ton alibi de secours :</b> si ${G.lone} jure qu'il·elle était seul·e, réponds : « Tu étais tellement dans ton truc que tu ne m'as pas vu·e ! J'étais resté·e près de l'entrée. » Et décris le lieu (${lieu(G.where[G.lone])}) pour faire vrai.`,
+      `<b>Tes fausses rumeurs :</b> dans ton écran « Rumeurs », certaines rumeurs sont <b>fausses</b> et accusent ${G.faux}. Montre-les comme si on te les avait vraiment glissées à l'oreille.`,
+      `<b>Ta caméra truquée :</b> garde le doigt appuyé <b>une seconde</b> sur l'image de la caméra : elle montrera les objets de ${G.faux}. Refais-le pour revenir à la vraie image. Personne ne voit de bouton 😉`,
+      `<b>Les pièces à conviction :</b> la n°1 révèle que la dinde est au rez-de-chaussée : si tu la trouves, garde-la pour toi. La n°2 innocente 4 personnes, jamais toi : fais croire que tu l'as trouvée… et que ton nom est dedans !`,
+      `<b>Éloigne-les de la dinde :</b> parle du bruit de vaisselle, des pas à l'étage, du lit bizarrement bombé… et si quelqu'un traîne près de la buanderie, trouve-lui vite une autre occupation 😉`,
+      `<b>Joue l'enquêteur zélé :</b> interroge tout le monde sur son alibi, prends des notes, et pose beaucoup de questions à ${G.faux}.`];
+    const boite = (a, b) => `<div class="sec tools"><b>🎭 Ta boîte à outils de voleur (${a / 2 + 1}/3)</b><ul>${outils.slice(a, b).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    return [
+      head(`<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`) + `<div class="sec">Cet après-midi, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.</div>
+        <div class="sec">Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !</div>`,
+      `<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
+        <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et elle pourrait te reconnaître à : <b>${j.cam.voit}</b>.</div>`,
+      boite(0, 2), boite(2, 4), boite(4, 6), regles];
+  }
+  let alibi;
+  if (p.nom === G.faux) {
+    alibi = `Tu n'as pas volé la dinde. Mais au moment du vol… <b>${D.escapade}</b>.<br>Tu préférerais mourir que de l'avouer : dis que tu n'as pas bougé <b>${lieu(G.where[p.nom])}</b>, avec ${list(mates(p.nom))}.`;
+  } else if (p.nom === G.lone) {
+    alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, <b>tout·e seul·e</b>. Personne n'est passé te voir, tu en es sûr·e.`;
+  } else {
+    const m = mates(p.nom);
+    alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, avec ${list(m)}.`;
+    if (m.includes(G.faux)) alibi += `<br>D'ailleurs, <b>${G.faux}</b> s'est absenté·e une dizaine de minutes… Bizarre.`;
+  }
+  return [
+    head(`<div class="role good">😇 Tu es innocent·e</div>`) + `<div class="sec">${alibi}</div>`,
+    `<div class="sec"><b>🤐 Ton petit secret :</b> ${j.secret}</div>
+      <div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
+    regles];
 }
 function fiche() {
   setScene('chaises');
   const G = setup(partie()), p = me();
-  const s = screen(`<h1>📜 Ta fiche<br>secrète</h1>
-    <div class="hint">Garde le doigt appuyé pour la lire,<br>en cachant bien ton écran 🤫</div>
-    <div class="card fiche" id="f">${ficheHTML(p, G)}</div>${backBtn}`, 'scroll');
-  const f = s.querySelector('#f');
+  const s = screen(`<h1>📜 Ta fiche secrète</h1>
+    <div class="hint">Garde le doigt appuyé pour lire, écran caché 🤫</div>
+    <div id="pgr"></div>${backBtn}`, 'fit');
+  const P = pager(s.querySelector('#pgr'), fichePages(p, G), { pageClass: 'card fiche', swipe: false });
+  const f = P.page;
   const show = e => { e.preventDefault(); f.classList.add('open'); }, hide = () => f.classList.remove('open');
   f.addEventListener('pointerdown', show); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => f.addEventListener(ev, hide));
   f.addEventListener('contextmenu', e => e.preventDefault());
@@ -384,10 +445,13 @@ function rumeurs() {
   if (p.nom === G.culprit) mine.push(...fakeRumors(G).filter(r => r.k <= t));
   mine.sort((a, b) => a.k - b.k);
   const s = screen(`<h1>🗣️ Les rumeurs</h1>
-    <div class="hint">Ce qu'on t'a glissé à l'oreille…<br><span class="small">Attention, une rumeur peut être fausse !<br>Chaque objet, bruit ou trace évoqué correspond à <b>une seule personne</b> de la famille.</span></div>
-    <div class="clues bubbles">${mine.length ? mine.map(r => `<div class="clue"><small>${TOURS[r.k]}</small>« ${esc(r.txt)} »</div>`).join('')
-      : '<div class="clue">Personne ne t\'a rien dit… pour l\'instant. De nouvelles rumeurs arrivent à chaque tour.</div>'}</div>
-    <div class="small">Libre à toi de les partager… ou pas 😏</div>${backBtn}`, 'scroll');
+    <div class="hint">Ce qu'on t'a glissé à l'oreille… Attention, une rumeur peut être fausse !<span class="small">Chaque objet, bruit ou trace correspond à <b>une seule personne</b>. Libre à toi de partager… ou pas 😏</span></div>
+    <div id="pgr"></div>${backBtn}`, 'fit');
+  const ks = [1, 2, 3].filter(k => k <= t);
+  pager(s.querySelector('#pgr'), ks.map(k => () => { const rs = mine.filter(r => r.k === k);
+    return `<div class="clues bubbles">${rs.length ? rs.map(r => `<div class="clue">« ${esc(r.txt)} »</div>`).join('')
+      : `<div class="clue">Personne ne t'a rien glissé à l'oreille à ce tour-là…${k === t && t < 3 ? ' De nouvelles rumeurs arrivent au prochain tour.' : ''}</div>`}</div>`; }),
+    { tabs: ks.map(k => TOURS[k]), start: ks.length - 1 });
   bindBack(s);
 }
 
@@ -408,16 +472,16 @@ function camera(truquee = false) {
   setScene('maison2');
   const caps = {
     1: `Une silhouette traverse la maison en plein après-midi, la dinde sous le bras… L'image est bien trop floue.`,
-    2: `On devine des couleurs sur la silhouette… mais l'image est encore très pixelisée. Au prochain tour, tu pourras régler le signal !`,
+    2: `On devine des couleurs… mais l'image est très pixelisée. Au prochain tour, tu pourras régler le signal !`,
   };
-  const caption = () => t < 3 ? caps[t] : solved ? `Image nette ! On distingue clairement : <b>${C.cam.voit}</b>.` : `📡 Le signal est brouillé ! Règle les 3 boutons pour rendre l'image nette.`;
+  const caption = () => t < 3 ? caps[t] : solved ? `Image nette ! On distingue clairement : <b>${C.cam.voit}</b>. Une seule personne de la famille correspond…` : `📡 Le signal est brouillé ! Règle les 3 boutons pour rendre l'image nette.`;
   const knobs = ['📻 Fréquence', '🌗 Contraste', '🔍 Mise au point'];
-  const s = screen(`<h1>📹 Caméra<br>du Bois Rouelle</h1>
-    <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
+  const s = screen(`<h1>📹 La caméra</h1>
+    <div class="cctv ${t === 3 && !solved ? '' : 'big'}"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
       <div class="rec">● REC  CAM 2 · MAISON  16:13</div></div>
     <div class="clue" id="cap">${caption()}</div>
     ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}<b class="bars" id="b${i}">▂</b></span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"></label>`).join('')}</div>` : ''}
-    <div class="small">📌 Ce que voit la caméra correspond à <b>une seule personne</b> de la famille. Qui ça peut bien être ?</div>${backBtn}`, 'scroll');
+${backBtn}`, 'fit');
   bindBack(s);
   if (isThief) {   // appui long (1 s) sur l'image : on truque / on remet la vraie image
     const box = s.querySelector('.cctv'); let lp = 0;
@@ -482,7 +546,7 @@ function camera(truquee = false) {
     clearTimeout(holdT);
     if ([0, 1, 2].every(k => closeness(k) > 0.9)) holdT = setTimeout(() => {   // il faut tenir le bon réglage un instant
       solved = true; LS.set(okKey, true); sfx.win(); buzz([40, 30, 80]); burst(cv, 24);
-      s.querySelector('#cap').innerHTML = caption(); const tu = s.querySelector('.tuner'); if (tu) tu.remove(); draw();
+      s.querySelector('#cap').innerHTML = caption(); const tu = s.querySelector('.tuner'); if (tu) tu.remove(); s.querySelector('.cctv').classList.add('big'); draw();
     }, 700);
   }));
   onCleanup(() => clearTimeout(holdT));
@@ -543,9 +607,9 @@ function pistes(nom) {
   return [1, 2, 3].map(k => (g % 3 + k - 1) % D.codes.length);   // index de la pièce pour le tour k
 }
 function codeClue(i, G) {
-  if (i === 0) return `Des gouttes de sauce partent de la cuisine… et <b>ne montent pas l'escalier</b> : la dinde est cachée quelque part <b>au rez-de-chaussée</b> !`;
-  if (i === 1) return `Ces personnes ont un alibi en béton, elles sont innocentes : <b>${list(G.cleared)}</b>.`;
-  return `Une boîte de foie gras vide a été retrouvée au garde-manger… avec les empreintes de <b>${G.faux}</b> ! ${G.faux} cache quelque chose… mais ce n'est pas la dinde : au moment du vol, il·elle se goinfrait là-bas.`;
+  if (i === 0) return `Les gouttes de sauce <b>ne montent pas l'escalier</b> : la dinde est cachée <b>au rez-de-chaussée</b> !`;
+  if (i === 1) return `Alibis en béton, innocents : <b>${list(G.cleared)}</b>.`;
+  return `Foie gras vide au garde-manger, avec les empreintes de <b>${G.faux}</b> ! Il·elle cache quelque chose… mais pas la dinde.`;
 }
 function codes() {
   setScene('boites');
@@ -559,45 +623,42 @@ function codes() {
   const dKey = 'dinde:' + norm(partie()) + ':' + p.nom;
   LS.set('vuEnig:' + norm(partie()) + ':' + p.nom, tour());
   const mesPistes = pistes(p.nom);
-  const s = screen(`<h1>🔎 Pièces<br>à conviction</h1>
-    <div class="card tip">🤫 <b>Conseil d'enquêteur :</b> si tu trouves un code caché, <b>regarde-le discrètement</b>, ne montre à personne où il est, remets-le bien en place… puis tape-le ici, à l'abri des regards.<br><br>
-      🦃 <b>Et si tu retrouves la dinde</b>, tape ici le mot écrit sur son étiquette pour le prouver… et remets-la exactement où elle était !</div>
+  const s = screen(`<h1>🔎 Pièces à conviction</h1><div id="pgr"></div>${backBtn}`, 'fit');
+  let inp, err;
+  const enigmes = () => `<div class="clues">${[1, 2, 3].map(k => { const i = mesPistes[k - 1], c = D.codes[i]; return k <= tour()
+      ? `<div class="clue"><small>${TOURS[k]} · pièce n°${i + 1}</small><br>${esc(c.indice || '')}</div>`
+      : `<div class="clue locked">🔒 Prochaine énigme au ${TOURS[k]}</div>`; }).join('')}</div>
+    <div class="small note">Chacun a sa propre énigme à chaque tour : vous ne cherchez pas tous au même endroit !</div>`;
+  const saisie = () => `<div class="card tip">🤫 Code trouvé ? <b>Regarde-le discrètement</b>, remets-le bien en place, puis tape-le ici.<br>🦃 La dinde aussi a un mot sur son étiquette !</div>
     <div class="tag"><input id="code" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="CODE" enterkeyhint="go"></div>
     <div class="err" id="err"></div>
-    <button class="btn" id="ok">Analyser 🧪</button>
-    <div class="hint">🗺️ Où chercher ?</div>
-    <div class="clues">${[1, 2, 3].map(k => { const i = mesPistes[k - 1], c = D.codes[i]; return k <= tour()
-      ? `<div class="clue"><small>${TOURS[k]} · pièce à conviction n°${i + 1}</small><br>${esc(c.indice || '')}</div>`
-      : `<div class="clue locked">🔒 Ta prochaine énigme arrive au ${TOURS[k]}</div>`; }).join('')}</div>
-    <div class="small">Chacun a sa propre énigme à chaque tour : vous ne cherchez pas tous au même endroit !</div>
-    <div class="hint">🧪 Tes analyses</div>
-    <div class="clues" id="list"></div>${backBtn}`, 'scroll');
-  const listEl = s.querySelector('#list'), err = s.querySelector('#err'), inp = s.querySelector('#code');
-  const render = () => {
-    const f = found(p.nom);
-    listEl.innerHTML = D.codes.map((c, i) => f.includes(i)
-      ? `<div class="clue"><b>${esc(c.nom)}</b><br>${codeClue(i, G)}</div>`
-      : `<div class="clue locked">🔒 Pièce à conviction n°${i + 1} : pas encore trouvée</div>`).join('')
-      + (LS.get(dKey, false) ? `<div class="clue bonus">🦃 <b>Tu as retrouvé la dinde !</b> Elle était ${esc(D.dinde.ou)}. Chut… et remets-la bien en place !</div>` : '')
+    <button class="btn" id="ok">Analyser 🧪</button>`;
+  const analyses = () => { const f = found(p.nom);
+    return `<div class="clues">${D.codes.map((c, i) => f.includes(i)
+      ? `<div class="clue"><small>${esc(c.nom)}</small><br>${codeClue(i, G)}</div>`
+      : `<div class="clue locked">🔒 Pièce n°${i + 1} : pas encore trouvée</div>`).join('')
+      + (LS.get(dKey, false) ? `<div class="clue bonus">🦃 <b>Tu as retrouvé la dinde</b> (${esc(D.dinde.ou)}) ! Chut… remets-la en place.</div>` : '')
       + (f.length === D.codes.length
-        ? `<div class="clue bonus">🏆 <b>Bonus des 3 pièces !</b> En recoupant tout ce que tu as trouvé, c'est sûr : le voleur est <b>${G.duo[0]}</b> ou <b>${G.duo[1]}</b>. À toi de trancher !</div>`
-        : `<div class="clue locked">🏆 Trouve les 3 pièces pour débloquer un indice décisif…</div>`);
-  };
+        ? `<div class="clue bonus">🏆 <b>Bonus des 3 pièces :</b> le voleur est <b>${G.duo[0]}</b> ou <b>${G.duo[1]}</b> !</div>`
+        : `<div class="clue locked">🏆 Trouve les 3 pièces pour un indice décisif…</div>`)}</div>`; };
+  const P = pager(s.querySelector('#pgr'), [enigmes, saisie, analyses], {
+    tabs: ['🗺️ Énigmes', '⌨️ Code', `🧪 Analyses`], start: LS.get('vuEnigT:' + norm(partie()) + ':' + p.nom, 0) < tour() ? 0 : 1, swipe: false,
+    onShow: (k, pg) => { if (k !== 1) return; inp = pg.querySelector('#code'); err = pg.querySelector('#err');
+      pg.querySelector('#ok').onclick = go; inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); } });
+  LS.set('vuEnigT:' + norm(partie()) + ':' + p.nom, tour());
   const go = () => {
     ac(); const v = flat(inp.value); if (!v) return;
     if (D.dinde && v === flat(D.dinde.code)) {
-      LS.set(dKey, true); err.textContent = ''; inp.value = ''; inp.blur();
-      sfx.win(); setTimeout(sfx.gobble, 300); confetti(60); buzz([60, 40, 120]); render(); return;
+      LS.set(dKey, true); inp.blur();
+      sfx.win(); setTimeout(sfx.gobble, 300); confetti(60); buzz([60, 40, 120]); P.show(2); return;
     }
     const i = D.codes.findIndex(c => flat(c.code) === v);
     if (i < 0) { err.textContent = 'Ce code ne correspond à aucune pièce à conviction… 🤔'; sfx.nope(); buzz([50, 30, 50]); return; }
     const f = found(p.nom);
     if (!f.includes(i)) { f.push(i); LS.set(key, f); }
-    err.textContent = ''; inp.value = ''; inp.blur(); sfx.win(); burst(s.querySelector('#ok'), 20); render();
+    inp.blur(); sfx.win(); burst(s.querySelector('#ok'), 20); setTimeout(() => P.show(2), 250);
   };
-  s.querySelector('#ok').onclick = go;
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  render(); bindBack(s);
+  bindBack(s);
 }
 
 /* --- Accusation --- */
@@ -608,7 +669,7 @@ function accuser() {
     <div class="hint">Qui a volé la dinde ?</div>
     <div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${v.qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
     <div class="card recap" id="recap"></div>
-    <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'scroll');
+    <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'fit');
   let qui = v.qui;
   const recap = () => { s.querySelector('#recap').innerHTML = `« C'est <b>${esc(qui || '…')}</b> qui a volé la dinde ! »`; };
   s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); recap(); });
@@ -635,19 +696,23 @@ function reveal() {
       if (v.qui === G.culprit) verdict = (dinde ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as démasqué le voleur ET retrouvé la dinde !` : `🕵️ Bravo ${p.nom}, tu avais démasqué le voleur !`) + (!dinde && !orga ? ' (Mais la dinde t\'a échappé…)' : '');
       else verdict = (v.qui ? `Raté ! Tu avais accusé ${v.qui}… 😅` : 'Tu n\'avais pas voté… 🤷') + (dinde ? ' Mais au moins, tu as retrouvé la dinde ! 🦃' : '');
     }
-    const s2 = screen(`
-      <div class="place">La vérité éclate !</div>
-      <div class="culprit">🦃 ${esc(G.culprit)} ! 🦃</div>
-      <div class="hint">${esc(C.titre)}</div>
-      <div class="card verdict">${verdict}</div>
-      <div class="clues">
+    const s2 = screen(`<div id="pgr"></div><button class="back" id="back">← Retour à l'enquête</button>`, 'fit');
+    pager(s2.querySelector('#pgr'), [
+      `<div class="place">La vérité éclate !</div>
+       <div class="culprit">🦃 ${esc(G.culprit)} ! 🦃</div>
+       <div class="hint">${esc(C.titre)}</div>
+       <div class="card verdict">${verdict}</div>`,
+      `<div class="place">Comment ${esc(G.culprit)} s'est trahi·e</div>
+       <div class="clues">
         <div class="clue">🏠 La dinde était cachée <b>${esc(D.dinde.ou)}</b> !</div>
         <div class="clue">🕰️ Son alibi ne tenait pas : ${esc(G.culprit)} prétendait être avec <b>${esc(G.lone)}</b>… qui était tout·e seul·e.</div>
         <div class="clue">📹 La caméra l'avait trahi·e : ${esc(C.cam.voit)}.</div>
+       </div>`,
+      `<div class="place">Et les autres ?</div>
+       <div class="clues">
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
         <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
-      </div>
-      <button class="back" id="back">← Retour à l'enquête</button>`, 'scroll');
+       </div>`]);
     s2.querySelector('#back').onclick = () => leave(hub);
   }, 2800);
 }

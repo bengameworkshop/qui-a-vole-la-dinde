@@ -1,7 +1,7 @@
 // Réseau d'abord (les mises à jour arrivent tout de suite), copie locale si pas de connexion.
-const CACHE = 'dinde-v21';
+const CACHE = 'dinde-v22';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png',
-  'bg/maison.jpg', 'bg/maison2.jpg', 'bg/grange.jpg', 'bg/grange2.jpg', 'bg/pipi.jpg', 'bg/coucher2.jpg', 'bg/chaises.jpg', 'bg/boites.jpg',
+  'bg/maison.jpg', 'bg/maison2.jpg', 'bg/grange.jpg', 'bg/grange2.jpg', 'bg/pipi.jpg', 'bg/coucher2.jpg', 'bg/chaises.jpg', 'bg/boites.jpg', 'bg/grain.png',
   'fonts/special-elite-latin-400-normal.woff2', 'fonts/patrick-hand-latin-400-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
