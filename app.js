@@ -223,7 +223,7 @@ function partieScreen() {
 /* --- Intro : le vol --- */
 function intro() {
   const shots = [
-    ['maison2', 'cam-door', '24 décembre, dans l\'après-midi.<br>Au Bois Rouelle, tout le monde<br>se prépare pour le réveillon…'],
+    ['maison2', 'cam-door', 'Un après-midi de fêtes.<br>Au Bois Rouelle, tout le monde<br>se prépare pour le grand repas…'],
     ['grange', 'cam-zoom', 'Dans la cuisine, la dinde aux marrons<br>dorait tranquillement au four…'],
     ['boites', 'cam-pan', '… mais quand on est<br>venu la chercher…'],
   ];
@@ -400,7 +400,7 @@ function camera(truquee = false) {
   const knobs = ['📻 Fréquence', '🌗 Contraste', '🔍 Mise au point'];
   const s = screen(`<h1>📹 Caméra<br>du Bois Rouelle</h1>
     <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
-      <div class="rec">● REC  CAM 2 · MAISON  24/12 16:13</div></div>
+      <div class="rec">● REC  CAM 2 · MAISON  16:13</div></div>
     <div class="clue" id="cap">${caption()}</div>
     ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}</span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"><b class="bars" id="b${i}">▂</b></label>`).join('')}</div>` : ''}
     <div class="small">📌 Ce que voit la caméra correspond à <b>une seule personne</b> de la famille. Qui ça peut bien être ?</div>${backBtn}`, 'scroll');

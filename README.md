@@ -1,7 +1,7 @@
 # 🦃 Qui a volé la dinde du Bois Rouelle ?
 
 Une enquête de Noël en famille, sur téléphone (iPhone et Android), sans serveur.
-Le 24 décembre, dans l'après-midi, la dinde aux marrons a disparu de la cuisine… Le voleur est parmi vous !
+Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le voleur est parmi vous !
 
 ---
 
@@ -19,7 +19,7 @@ Le 24 décembre, dans l'après-midi, la dinde aux marrons a disparu de la cuisin
 **Le but :** retrouver la dinde (une vraie fausse dinde est cachée dans la maison !) et démasquer le voleur.
 
 1. **Au début** : chacun ouvre le lien, touche son prénom, puis tape le **code de partie** annoncé par l'organisateur
-   (n'importe quel mot, par exemple `REVEILLON`). Tout le monde doit taper **exactement le même**.
+   (n'importe quel mot, par exemple `MARRON`). Tout le monde doit taper **exactement le même**.
    C'est ce code qui tire au sort le voleur, les alibis, les rumeurs… Même l'organisateur ne sait pas qui est coupable !
 2. **Intro** : la découverte du vol, puis chacun lit sa **fiche secrète**, en gardant le doigt appuyé, à l'abri des regards 🤫.
 3. **3 tours d'environ 15 minutes.** C'est **l'organisateur (Benoit)** qui mène le rythme :
