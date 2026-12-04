@@ -277,7 +277,7 @@ function hub() {
       <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche secrète</b><small>À lire discrètement</small></button>
       <button class="tile ${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>
       <button class="tile" data-go="camera"><span>📹</span><b>Caméra du Bois Rouelle</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
-      ${(() => { const open = D.codes.filter(c => (c.tour || 1) <= t).length, seen = LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0), nw = !isOrga(p.nom) && open > seen;
+      ${(() => { const open = t, seen = LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0), nw = !isOrga(p.nom) && open > seen;
         return `<button class="tile ${nw ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${isOrga(p.nom) ? 'Réservé aux autres joueurs' : nw ? '🆕 Nouvelle énigme !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`; })()}
       ${t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
     </div>
@@ -534,6 +534,14 @@ function pix(c, what, x, y, size, px) {
 }
 
 /* --- Pièces à conviction : les 3 codes cachés --- */
+/* Chaque joueur reçoit UNE énigme par tour, pas la même que ses voisins :
+   les joueurs sont répartis en 3 équipes (tirage fixé par la partie), et les énigmes tournent à chaque tour.
+   Au tour 1 l'équipe A cherche la pièce 1, B la 2, C la 3 ; au tour 2 ça tourne… Au tour 3, chacun a eu les 3 énigmes. */
+function pistes(nom) {
+  const ps = shuffle(D.joueurs.map(j => j.nom).filter(n => !isOrga(n)), rng(hashStr('pistes|' + norm(partie()))));
+  const g = ps.indexOf(nom); if (g < 0) return [];
+  return [1, 2, 3].map(k => (g % 3 + k - 1) % D.codes.length);   // index de la pièce pour le tour k
+}
 function codeClue(i, G) {
   if (i === 0) return `Des gouttes de sauce partent de la cuisine… et <b>ne montent pas l'escalier</b> : la dinde est cachée quelque part <b>au rez-de-chaussée</b> !`;
   if (i === 1) return `Ces personnes ont un alibi en béton, elles sont innocentes : <b>${list(G.cleared)}</b>.`;
@@ -549,7 +557,8 @@ function codes() {
     bindBack(so); return;
   }
   const dKey = 'dinde:' + norm(partie()) + ':' + p.nom;
-  LS.set('vuEnig:' + norm(partie()) + ':' + p.nom, D.codes.filter(c => (c.tour || 1) <= tour()).length);
+  LS.set('vuEnig:' + norm(partie()) + ':' + p.nom, tour());
+  const mesPistes = pistes(p.nom);
   const s = screen(`<h1>🔎 Pièces<br>à conviction</h1>
     <div class="card tip">🤫 <b>Conseil d'enquêteur :</b> si tu trouves un code caché, <b>regarde-le discrètement</b>, ne montre à personne où il est, remets-le bien en place… puis tape-le ici, à l'abri des regards.<br><br>
       🦃 <b>Et si tu retrouves la dinde</b>, tape ici le mot écrit sur son étiquette pour le prouver… et remets-la exactement où elle était !</div>
@@ -557,9 +566,10 @@ function codes() {
     <div class="err" id="err"></div>
     <button class="btn" id="ok">Analyser 🧪</button>
     <div class="hint">🗺️ Où chercher ?</div>
-    <div class="clues">${D.codes.map((c, i) => (c.tour || 1) <= tour()
-      ? `<div class="clue"><small>Pièce à conviction n°${i + 1}</small><br>${esc(c.indice || '')}</div>`
-      : `<div class="clue locked">🔒 Indice pour la pièce n°${i + 1} : disponible au tour ${c.tour} (${TOURS[c.tour]})</div>`).join('')}</div>
+    <div class="clues">${[1, 2, 3].map(k => { const i = mesPistes[k - 1], c = D.codes[i]; return k <= tour()
+      ? `<div class="clue"><small>${TOURS[k]} · pièce à conviction n°${i + 1}</small><br>${esc(c.indice || '')}</div>`
+      : `<div class="clue locked">🔒 Ta prochaine énigme arrive au ${TOURS[k]}</div>`; }).join('')}</div>
+    <div class="small">Chacun a sa propre énigme à chaque tour : vous ne cherchez pas tous au même endroit !</div>
     <div class="hint">🧪 Tes analyses</div>
     <div class="clues" id="list"></div>${backBtn}`, 'scroll');
   const listEl = s.querySelector('#list'), err = s.querySelector('#err'), inp = s.querySelector('#code');
@@ -648,7 +658,7 @@ function testPanel() {
   const s = screen(`<h1>🧪 Test</h1>
     <div class="card tip">Partie <b>${esc(partie())}</b> · tour <b>${tour()}</b><br>
       Voleur : <b>${G.culprit}</b><br>Seul·e (faux alibi du voleur) : <b>${G.lone}</b><br>
-      Faux suspect : <b>${G.faux}</b><br>Fausse piste (rumeur du 2ᵉ tour) : <b>${G.leurre}</b><br>Dinde : <b>${esc(D.dinde.ou)}</b> (code ${esc(D.dinde.code)})<br>Mots magiques : tour 2 <b>${motDuTour(2)}</b>, tour 3 <b>${motDuTour(3)}</b><br>Organisateur : <b>${esc(D.organisateur || '—')}</b><br>
+      Faux suspect : <b>${G.faux}</b><br>Fausse piste (rumeur du 2ᵉ tour) : <b>${G.leurre}</b><br>Dinde : <b>${esc(D.dinde.ou)}</b> (code ${esc(D.dinde.code)})<br>Mots magiques : tour 2 <b>${motDuTour(2)}</b>, tour 3 <b>${motDuTour(3)}</b><br>Organisateur : <b>${esc(D.organisateur || '—')}</b><br>Énigmes (pièce n° aux tours 1/2/3) : ${D.joueurs.filter(j => !isOrga(j.nom)).map(j => `${esc(j.nom)} ${pistes(j.nom).map(i => i + 1).join('-')}`).join(', ')}<br>
       Innocentés par la pièce n°2 : ${list(G.cleared)}<br><br>
       Codes cachés : ${D.codes.map(c => `<b>${esc(c.code)}</b> (${esc(c.ou)})`).join(', ')}</div>
     <div class="hint">Voir la partie comme…</div>

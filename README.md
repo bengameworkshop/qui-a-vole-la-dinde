@@ -29,8 +29,9 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
      Personne ne peut sauter un tour en douce.
    À chaque tour : de nouvelles **rumeurs** (certaines sont fausses !), et la **caméra** s'améliore : floue, puis pixelisée,
    et au tour 3, il faut **régler le signal** (3 boutons) pour obtenir l'image nette.
-4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. Une **énigme** pour chacun apparaît dans l'appli
-   (n°1 dès le tour 1, n°2 et n°3 à partir du tour 2). Chaque code donne un indice, visible seulement par celui qui l'a trouvé.
+4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. À chaque tour, chaque joueur reçoit **une énigme**,
+   pas forcément la même que ses voisins : les joueurs sont répartis en 3 équipes (tirées au sort) qui tournent sur les 3 cachettes.
+   Pas plus de 3 personnes au même endroit en même temps, et au tour 3 chacun a reçu les 3 énigmes. Chaque code donne un indice, visible seulement par celui qui l'a trouvé.
    **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
 5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
    puis **la remet exactement en place** sans rien dire.
@@ -94,7 +95,7 @@ Liens pratiques :
 
 ## 4. Personnaliser (`config.js`)
 
-- `codes` : les 3 codes cachés (mot, énigme, tour où l'énigme apparaît, et une note pour toi : où ils sont).
+- `codes` : les 3 codes cachés (mot, énigme, et une note pour toi : où ils sont). Le champ `tour` ne sert plus : l'appli distribue les énigmes elle-même.
 - `dinde` : où est la dinde et le mot écrit sur son étiquette.
 - `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
 - `organisateur` : celui qui cache tout et fait passer les tours.
