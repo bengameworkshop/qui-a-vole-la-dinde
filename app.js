@@ -271,13 +271,14 @@ function hub() {
   const nFound = found(p.nom).length;
   const s = screen(`
     <div class="place">Qui a volé la dinde ? 🦃</div>
-    <div class="tourbar">${[1, 2, 3].map(k => `<span class="${k === t ? 'on' : k < t ? 'done' : ''}">${TOURS[k]}</span>`).join('')}</div>
+    <ol class="tourbar" aria-label="Tours">${[1, 2, 3].map(k => `<li class="${k === t ? 'on' : k < t ? 'done' : ''}"><i>${k < t ? '✓' : k}</i><span>Tour ${k}</span></li>`).join('')}</ol>
     <div class="who">Enquêteur·rice : <b>${esc(p.nom)}</b> · partie <b>${esc(partie())}</b></div>
     <div class="menu">
       <button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche secrète</b><small>À lire discrètement</small></button>
       <button class="tile ${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>
       <button class="tile" data-go="camera"><span>📹</span><b>Caméra du Bois Rouelle</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>
-      <button class="tile" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${nFound} / ${D.codes.length} trouvée${nFound > 1 ? 's' : ''}</small></button>
+      ${(() => { const open = D.codes.filter(c => (c.tour || 1) <= t).length, seen = LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0), nw = !isOrga(p.nom) && open > seen;
+        return `<button class="tile ${nw ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${isOrga(p.nom) ? 'Réservé aux autres joueurs' : nw ? '🆕 Nouvelle énigme !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`; })()}
       ${t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''}
     </div>
     ${isOrga(p.nom) ? `<div class="card tip orga">🎅 <b>Tu es l'organisateur.</b> ${t < 3 ? `Quand c'est le moment (environ 15 min par tour), appuie sur « Passer au tour ${t + 1} », puis annonce à voix haute le mot magique.` : 'Dernier tour ! Quand tout le monde a voté, lancez la révélation ensemble.'}
@@ -319,7 +320,7 @@ function confirmBox(msg, yes) {
   o.querySelector('#n').onclick = () => o.remove();
   onCleanup(() => o.remove());
 }
-const backBtn = '<button class="link" id="back">← Retour à l\'enquête</button>';
+const backBtn = '<button class="back" id="back" aria-label="Retour à l\'enquête">← Enquête</button>';
 const bindBack = s => { s.querySelector('#back').onclick = () => { ac(); leave(hub); }; };
 
 /* --- Fiche secrète (à lire en gardant le doigt appuyé) --- */
@@ -415,7 +416,7 @@ function camera(truquee = false) {
     <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
       <div class="rec">● REC  CAM 2 · MAISON  16:13</div></div>
     <div class="clue" id="cap">${caption()}</div>
-    ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}</span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"><b class="bars" id="b${i}">▂</b></label>`).join('')}</div>` : ''}
+    ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}<b class="bars" id="b${i}">▂</b></span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"></label>`).join('')}</div>` : ''}
     <div class="small">📌 Ce que voit la caméra correspond à <b>une seule personne</b> de la famille. Qui ça peut bien être ?</div>${backBtn}`, 'scroll');
   bindBack(s);
   if (isThief) {   // appui long (1 s) sur l'image : on truque / on remet la vraie image
@@ -548,6 +549,7 @@ function codes() {
     bindBack(so); return;
   }
   const dKey = 'dinde:' + norm(partie()) + ':' + p.nom;
+  LS.set('vuEnig:' + norm(partie()) + ':' + p.nom, D.codes.filter(c => (c.tour || 1) <= tour()).length);
   const s = screen(`<h1>🔎 Pièces<br>à conviction</h1>
     <div class="card tip">🤫 <b>Conseil d'enquêteur :</b> si tu trouves un code caché, <b>regarde-le discrètement</b>, ne montre à personne où il est, remets-le bien en place… puis tape-le ici, à l'abri des regards.<br><br>
       🦃 <b>Et si tu retrouves la dinde</b>, tape ici le mot écrit sur son étiquette pour le prouver… et remets-la exactement où elle était !</div>
@@ -635,7 +637,7 @@ function reveal() {
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
         <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
       </div>
-      <button class="link" id="back">← Retour à l'enquête</button>`, 'scroll');
+      <button class="back" id="back" aria-label="Retour à l'enquête">← Enquête</button>`, 'scroll');
     s2.querySelector('#back').onclick = () => leave(hub);
   }, 2800);
 }
@@ -654,7 +656,7 @@ function testPanel() {
     <div class="hint">Aller au tour…</div>
     <div class="row">${[1, 2, 3].map(k => `<button class="btn ghost" data-t="${k}">${k}</button>`).join('')}</div>
     <button class="btn ghost" id="new">🎲 Nouvelle partie (autre code)</button>
-    <button class="link" id="back">← Retour à l'enquête</button>`, 'scroll');
+    <button class="back" id="back" aria-label="Retour à l'enquête">← Enquête</button>`, 'scroll');
   s.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { LS.set('joueur', b.dataset.j); LS.set('intro:' + norm(partie()) + ':' + b.dataset.j, true); leave(hub); });
   s.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { LS.set(tourKey(), +b.dataset.t); leave(hub); });
   s.querySelector('#new').onclick = () => { LS.set('partie', null); leave(start); };
