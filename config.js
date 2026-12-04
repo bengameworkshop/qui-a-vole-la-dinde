@@ -6,11 +6,19 @@ window.DINDE = {
 
   // Les 3 codes cachés dans la maison (pièces à conviction).
   // « code » = le mot écrit sur le papier caché (en majuscules, sans accent conseillé).
-  // « ou »   = note pour toi seulement (pièce, objet) : n'apparaît pas dans le jeu.
+  // « tour »   = à partir de quel tour l'indice pour le trouver apparaît (1 apéro, 2 plat, 3 dessert).
+  // « indice » = la phrase qui aide à trouver la cachette du code (montrée à tous dans « Pièces à conviction »).
+  // « ou »     = note pour toi seulement (pièce, objet) : n'apparaît pas dans le jeu.
   codes: [
-    { code: "PLUME",   nom: "Une plume de dinde",      ou: "à définir" },
-    { code: "SAUCE",   nom: "Une serviette tachée",    ou: "à définir" },
-    { code: "TORCHON", nom: "Un torchon froissé",      ou: "à définir" },
+    { code: "PLUME",   nom: "Une plume de dinde",          tour: 1,
+      indice: "Le voleur est allé « réfléchir » au calme… dans la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻",
+      ou: "Toilettes, dans la boîte à papier toilette" },
+    { code: "TORCHON", nom: "Un torchon taché de sauce",   tour: 2,
+      indice: "Le linge sale se lave en famille… Là où les torchons tournent en rond, lève les yeux au-dessus de celle qui essore 🌀",
+      ou: "Buanderie, au-dessus de la machine à laver" },
+    { code: "CALVA",   nom: "Une étiquette collante de calva", tour: 2,
+      indice: "Un trésor normand se cache toujours près de l'eau-de-vie de pomme… Monte à bord de l'embarcation qui ne navigue jamais, et soulève la bouteille 🛶🍎",
+      ou: "Dans la pirogue, sous la bouteille de calva" },
   ],
 
   // Les lieux où chacun se trouvait à 19 h, quand la dinde a disparu de la cuisine
@@ -101,18 +109,5 @@ window.DINDE = {
       cam: { voit: "un casque de réalité virtuelle et un ordinateur dans les mains", objets: [["CASQUEVR", "visage"], ["💻", "main"]] },
       trace: "On a retrouvé une manette de jeu vidéo abandonnée sur le plan de travail de la cuisine…",
       secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
-  ],
-
-  // Les missions secrètes des innocents (distribuées au hasard)
-  missions: [
-    "Place discrètement le mot « farce » trois fois dans la conversation.",
-    "Convaincs au moins une personne que c'est bébé Line la coupable.",
-    "Défends bébé Line : elle est innocente, tu en es sûr·e !",
-    "Porte un toast à la mémoire de la dinde disparue.",
-    "Imite le cri de la dinde au moins une fois pendant le repas.",
-    "Interroge chaque personne sur son alibi, comme un vrai détective.",
-    "Trouve au moins un code caché avant le dessert.",
-    "Fais dire « marrons » à trois personnes différentes.",
-    "Accuse quelqu'un avec beaucoup d'aplomb… puis change d'avis.",
   ],
 };
