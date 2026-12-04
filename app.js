@@ -144,7 +144,7 @@ function setup(partie) {
         { txt: RC.fausses[0], to: pick(3) }],
     2: [{ txt: C.trace, to: pick(2, [culprit]) },
         { txt: D.joueurs.find(j => j.nom === leurre).trace, to: pick(2, [culprit, leurre]), fausse: true },
-        { txt: `Il paraît que ${faux} a disparu un bon moment vers 19 h… Très louche !`, to: pick(3, [faux]) },
+        { txt: `Il paraît que ${faux} a disparu un bon moment au moment du vol… Très louche !`, to: pick(3, [faux]) },
         { txt: RC.vraies[1], to: pick(2, [culprit]) },
         { txt: RC.fausses[1], to: pick(2) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
@@ -223,9 +223,9 @@ function partieScreen() {
 /* --- Intro : le vol --- */
 function intro() {
   const shots = [
-    ['maison2', 'cam-door', '24 décembre, 19 h.<br>Au Bois Rouelle, tout le monde<br>se prépare pour le réveillon…'],
+    ['maison2', 'cam-door', '24 décembre, dans l\'après-midi.<br>Au Bois Rouelle, tout le monde<br>se prépare pour le réveillon…'],
     ['grange', 'cam-zoom', 'Dans la cuisine, la dinde aux marrons<br>dorait tranquillement au four…'],
-    ['boites', 'cam-pan', '… mais à 19 h 15, quand on est<br>venu la chercher…'],
+    ['boites', 'cam-pan', '… mais quand on est<br>venu la chercher…'],
   ];
   const s = screen(`<div class="intro-cap" id="cap"></div><div class="dark" id="dark"></div>
     <div class="col intro-end" id="end"></div><button class="link skip" id="skip">Passer ⏭</button>`, 'intro');
@@ -317,7 +317,7 @@ function ficheHTML(p, G) {
   let role, alibi, extra = '';
   if (p.nom === G.culprit) {
     role = `<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`;
-    alibi = `À 19 h, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.<br><br>
+    alibi = `Cet après-midi, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.<br><br>
       Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>
       Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !`;
     extra = `<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
@@ -334,12 +334,12 @@ function ficheHTML(p, G) {
   } else {
     role = `<div class="role good">😇 Tu es innocent·e</div>`;
     if (p.nom === G.faux) {
-      alibi = `Tu n'as pas volé la dinde. Mais à 19 h… <b>${D.escapade}</b>.<br>Tu préférerais mourir que de l'avouer : dis que tu n'as pas bougé <b>${lieu(G.where[p.nom])}</b>, avec ${list(mates(p.nom))}.`;
+      alibi = `Tu n'as pas volé la dinde. Mais au moment du vol… <b>${D.escapade}</b>.<br>Tu préférerais mourir que de l'avouer : dis que tu n'as pas bougé <b>${lieu(G.where[p.nom])}</b>, avec ${list(mates(p.nom))}.`;
     } else if (p.nom === G.lone) {
-      alibi = `À 19 h, tu étais <b>${lieu(G.where[p.nom])}</b>, <b>tout·e seul·e</b>. Personne n'est passé te voir, tu en es sûr·e.`;
+      alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, <b>tout·e seul·e</b>. Personne n'est passé te voir, tu en es sûr·e.`;
     } else {
       const m = mates(p.nom);
-      alibi = `À 19 h, tu étais <b>${lieu(G.where[p.nom])}</b>, avec ${list(m)}.`;
+      alibi = `Au moment du vol, cet après-midi, tu étais <b>${lieu(G.where[p.nom])}</b>, avec ${list(m)}.`;
       if (m.includes(G.faux)) alibi += `<br>D'ailleurs, <b>${G.faux}</b> s'est absenté·e une dizaine de minutes… Bizarre.`;
     }
     extra = `<div class="sec"><b>🤐 Ton petit secret :</b> ${j.secret}</div>
@@ -393,14 +393,14 @@ function camera(truquee = false) {
   let solved = t === 3 && LS.get(okKey, false);
   setScene('maison2');
   const caps = {
-    1: `Une silhouette traverse la maison à 19 h 13, la dinde sous le bras… L'image est bien trop floue.`,
+    1: `Une silhouette traverse la maison en plein après-midi, la dinde sous le bras… L'image est bien trop floue.`,
     2: `On devine des couleurs sur la silhouette… mais l'image est encore très pixelisée. Au prochain tour, tu pourras régler le signal !`,
   };
   const caption = () => t < 3 ? caps[t] : solved ? `Image nette ! On distingue clairement : <b>${C.cam.voit}</b>.` : `📡 Le signal est brouillé ! Règle les 3 boutons pour rendre l'image nette.`;
   const knobs = ['📻 Fréquence', '🌗 Contraste', '🔍 Mise au point'];
   const s = screen(`<h1>📹 Caméra<br>du Bois Rouelle</h1>
     <div class="cctv"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
-      <div class="rec">● REC  CAM 2 · MAISON  24/12 19:13</div></div>
+      <div class="rec">● REC  CAM 2 · MAISON  24/12 16:13</div></div>
     <div class="clue" id="cap">${caption()}</div>
     ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}</span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"><b class="bars" id="b${i}">▂</b></label>`).join('')}</div>` : ''}
     <div class="small">📌 Ce que voit la caméra correspond à <b>une seule personne</b> de la famille. Qui ça peut bien être ?</div>${backBtn}`, 'scroll');
@@ -489,16 +489,15 @@ function pix(c, what, x, y, size, px) {
   } else if (what === 'TRUELLE') {
     g.fillStyle = '#c9d0d6'; g.beginPath(); g.moveTo(22 * u, 30 * u); g.lineTo(78 * u, 30 * u); g.lineTo(50 * u, 92 * u); g.closePath(); g.fill();
     g.fillStyle = '#8a5a2b'; g.fillRect(45 * u, 6 * u, 10 * u, 26 * u);
-  } else if (what === 'CASQUEVR') {
-    g.fillStyle = '#f2f2f2'; g.beginPath(); if (g.roundRect) g.roundRect(6 * u, 26 * u, 88 * u, 44 * u, 12 * u); else g.rect(6 * u, 26 * u, 88 * u, 44 * u); g.fill();
-    g.fillStyle = '#4fc3f7'; g.fillRect(14 * u, 36 * u, 72 * u, 10 * u);
-    g.fillStyle = '#9aa'; g.fillRect(0, 40 * u, 8 * u, 10 * u); g.fillRect(92 * u, 40 * u, 8 * u, 10 * u);
   } else if (what.startsWith('TSHIRT')) {
-    g.fillStyle = { TSHIRT_FRANCE: '#1f3a8a', TSHIRT_CELINE: '#f7a8c8', TSHIRT_MARSEILLE: '#f4f8ff', TSHIRT_AMOURS: '#fbf3e4' }[what] || '#ddd';
+    g.fillStyle = { TSHIRT_GEEK: '#4a5060', TSHIRT_FRANCE: '#1f3a8a', TSHIRT_CELINE: '#f7a8c8', TSHIRT_MARSEILLE: '#f4f8ff', TSHIRT_AMOURS: '#fbf3e4' }[what] || '#ddd';
     g.beginPath(); g.moveTo(30 * u, 6 * u); g.lineTo(70 * u, 6 * u); g.lineTo(98 * u, 24 * u); g.lineTo(86 * u, 42 * u); g.lineTo(76 * u, 36 * u);
     g.lineTo(76 * u, 96 * u); g.lineTo(24 * u, 96 * u); g.lineTo(24 * u, 36 * u); g.lineTo(14 * u, 42 * u); g.lineTo(2 * u, 24 * u); g.closePath(); g.fill();
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    if (what === 'TSHIRT_FRANCE') {
+    if (what === 'TSHIRT_GEEK') {   // t-shirt noir de développeur
+      g.fillStyle = '#5fe37a'; g.font = `bold ${26 * u}px monospace`; g.textBaseline = 'middle'; g.fillText('</>', 50 * u, 52 * u);
+      g.font = `bold ${9 * u}px monospace`; g.fillText('GAME ON', 50 * u, 76 * u);
+    } else if (what === 'TSHIRT_FRANCE') {
       g.fillStyle = '#fff'; g.fillRect(40 * u, 6 * u, 7 * u, 8 * u); g.fillStyle = '#e63946'; g.fillRect(53 * u, 6 * u, 7 * u, 8 * u); g.fillStyle = '#9bb4ff'; g.fillRect(47 * u, 6 * u, 6 * u, 8 * u);
       g.fillStyle = '#fff'; g.font = `bold ${34 * u}px sans-serif`; g.textBaseline = 'middle'; g.fillText('10', 50 * u, 62 * u);
     } else if (what === 'TSHIRT_AMOURS') {
@@ -524,7 +523,7 @@ function pix(c, what, x, y, size, px) {
 function codeClue(i, G) {
   if (i === 0) return `Des gouttes de sauce partent de la cuisine… et <b>ne montent pas l'escalier</b> : la dinde est cachée quelque part <b>au rez-de-chaussée</b> !`;
   if (i === 1) return `Ces personnes ont un alibi en béton, elles sont innocentes : <b>${list(G.cleared)}</b>.`;
-  return `Une boîte de foie gras vide a été retrouvée au garde-manger… avec les empreintes de <b>${G.faux}</b> ! ${G.faux} cache quelque chose… mais ce n'est pas la dinde : à 19 h, il·elle se goinfrait là-bas.`;
+  return `Une boîte de foie gras vide a été retrouvée au garde-manger… avec les empreintes de <b>${G.faux}</b> ! ${G.faux} cache quelque chose… mais ce n'est pas la dinde : au moment du vol, il·elle se goinfrait là-bas.`;
 }
 function codes() {
   setScene('boites');

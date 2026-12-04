@@ -1,7 +1,7 @@
 # 🦃 Qui a volé la dinde du Bois Rouelle ?
 
 Une enquête de Noël en famille, sur téléphone (iPhone et Android), sans serveur.
-Le 24 décembre à 19 h, la dinde aux marrons a disparu de la cuisine… Le voleur est parmi vous !
+Le 24 décembre, dans l'après-midi, la dinde aux marrons a disparu de la cuisine… Le voleur est parmi vous !
 
 ---
 
@@ -98,7 +98,7 @@ Liens pratiques :
 - `dinde` : où est la dinde et le mot écrit sur son étiquette.
 - `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
 - `organisateur` : celui qui cache tout et fait passer les tours.
-- `lieux` : où chacun se trouvait à 19 h.
+- `lieux` : où chacun se trouvait au moment du vol.
 - `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, son petit secret.
 - `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 

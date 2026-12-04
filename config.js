@@ -28,11 +28,11 @@ window.DINDE = {
   // Les rumeurs sur la cachette : des vraies (vers le sèche-linge) et des fausses pistes
   rumeursCachette: {
     vraies: [
-      "Vers 19 h 10, quelqu'un a entendu claquer… un hublot. 🤔",
+      "Juste au moment du vol, quelqu'un a entendu claquer… un hublot. 🤔",
       "Une drôle d'odeur de lessive… et de dinde rôtie flottait dans le couloir.",
     ],
     fausses: [
-      "Quelqu'un a entendu un tintement de vaisselle vers 19 h… comme si on rangeait quelque chose dans le meuble.",
+      "Quelqu'un a entendu un tintement de vaisselle au moment du vol… comme si on rangeait quelque chose dans le meuble.",
       "Des pas ont été entendus à l'étage, du côté de la salle de bain… La baignoire, peut-être ?",
       "Le lit de l'étage a l'air drôlement bombé ce soir…",
     ],
@@ -42,7 +42,7 @@ window.DINDE = {
   // C'est lui qui fait passer les tours en annonçant les « mots magiques ».
   organisateur: "Benoit",
 
-  // Les lieux où chacun se trouvait à 19 h, quand la dinde a disparu de la cuisine
+  // Les lieux où chacun se trouvait cet après-midi, au moment où la dinde a disparu de la cuisine
   lieux: [
     "au salon, près du sapin",
     "dans la grange, sous les guirlandes",
@@ -64,7 +64,7 @@ window.DINDE = {
   //            voit   = la description affichée ;
   //            objets = ce qui est dessiné : [emoji ou dessin spécial, position]
   //            positions : "main", "tete", "visage", "torse", "pieds"
-  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, CASQUEVR, TSHIRT_FRANCE, TSHIRT_CELINE, TSHIRT_MARSEILLE, TSHIRT_AMOURS
+  //            dessins spéciaux : MOUSTACHE, SOMBRERO, BOTTES, TRUELLE, TSHIRT_GEEK, TSHIRT_FRANCE, TSHIRT_CELINE, TSHIRT_MARSEILLE, TSHIRT_AMOURS
   //   trace  : la rumeur VRAIE qui circule si c'est lui le voleur
   //   secret : un petit secret innocent à protéger pendant la soirée
   joueurs: [
@@ -94,14 +94,14 @@ window.DINDE = {
       secret: "Tu filmes la soirée en cachette pour ton prochain documentaire. Personne ne doit repérer ta caméra !" },
     { nom: "Laure", titre: "la comptable qui chante comme Céline Dion",
       cam: { voit: "un micro de chanteuse et un t-shirt Céline Dion", objets: [["TSHIRT_CELINE", "torse"], ["🎤", "main"]] },
-      trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine à 19 h…",
+      trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine juste avant le vol…",
       secret: "D'après tes comptes, c'est toi qui as mangé la moitié des chocolats du sapin." },
     { nom: "Lia", titre: "la reine du volley, Marseillaise pur jus",
       cam: { voit: "un ballon de volley et un t-shirt « C'est Marseille BB ! »", objets: [["TSHIRT_MARSEILLE", "torse"], ["🏐", "main"]] },
       trace: "Quelqu'un s'est exclamé « Peuchère ! » près de la cuisine, avec un accent qui chante…",
       secret: "En vrai, tu préfères la bouillabaisse à la dinde… mais ça, jamais tu ne l'avoueras." },
-    { nom: "Benoit", titre: "le geek du Bois Rouelle, casque VR vissé sur la tête",
-      cam: { voit: "un casque de réalité virtuelle et un ordinateur dans les mains", objets: [["CASQUEVR", "visage"], ["💻", "main"]] },
+    { nom: "Benoit", titre: "le geek du Bois Rouelle, développeur et fan de jeux vidéo",
+      cam: { voit: "un ordinateur portable et un t-shirt geek", objets: [["TSHIRT_GEEK", "torse"], ["💻", "main"]] },
       trace: "On a retrouvé une manette de jeu vidéo abandonnée sur le plan de travail de la cuisine…",
       secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
   ],
