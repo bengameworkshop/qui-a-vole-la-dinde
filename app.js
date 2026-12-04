@@ -92,7 +92,7 @@ function enableTilt() {
 }
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') tilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
 
-const COLORS = ['#e2b35a', '#fbf3e4', '#ff6b6b', '#7ed6a5', '#8fb8ff'];
+const COLORS = ['#e2b7ad', '#efe6d1', '#b5c8a8', '#b3c4d3', '#e3cf9c'];
 function burst(el, n = 20) {
   const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   for (let i = 0; i < n; i++) {
