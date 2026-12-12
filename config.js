@@ -11,13 +11,13 @@ window.DINDE = {
   // « ou »     = note pour toi seulement (pièce, objet) : n'apparaît pas dans le jeu.
   codes: [
     { code: "FLOCON17", nom: "Une plume de dinde",            tour: 1,
-      indice: "Le voleur est allé « réfléchir » au calme… dans la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻",
+      indice: "La voisine est formelle : pendant le vol, quelqu'un s'est enfermé très longtemps dans la plus petite pièce de la maison… et a farfouillé dans la réserve de rouleaux 🧻",
       ou: "Toilettes, dans la boîte à papier toilette" },
     { code: "LUTIN42",  nom: "Un torchon taché de sauce",     tour: 2,
-      indice: "Le meuble aux mille petits tiroirs, où l'on rangeait jadis les graines… Ouvre celui tout en haut à droite 🌱",
+      indice: "Le livreur de bûches jure avoir vu une silhouette ouvrir le vieux meuble aux mille petits tiroirs, celui où l'on rangeait jadis les graines… le tiroir tout en haut à droite 🌱",
       ou: "Dans le grainier, tiroir en haut à droite" },
     { code: "SAPIN08",  nom: "Une étiquette collante de calva", tour: 2,
-      indice: "Un trésor normand se cache toujours près de l'eau-de-vie de pomme… Monte à bord de l'embarcation qui ne navigue jamais, et soulève la bouteille 🛶🍎",
+      indice: "Un mot anonyme glissé sous ta serviette : « J'ai vu quelqu'un rôder près de l'embarcation qui ne navigue jamais, la main sur l'eau-de-vie de pomme… Soulève donc la bouteille 🛶🍎 »",
       ou: "Dans la pirogue, sous la bouteille de calva" },
   ],
 

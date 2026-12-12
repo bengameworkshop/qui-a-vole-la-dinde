@@ -14,7 +14,7 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 
 ---
 
-## 2. Comment se joue une partie (pendant l'apéro, environ 45 min)
+## 2. Comment se joue une partie (le fil rouge de la soirée : apéro, plat, dessert)
 
 **Le but :** retrouver la dinde (une vraie fausse dinde est cachée dans la maison !) et démasquer le voleur.
 
@@ -22,20 +22,20 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
    (n'importe quel mot, par exemple `MARRON`). Tout le monde doit taper **exactement le même**.
    C'est ce code qui tire au sort le voleur, les alibis, les rumeurs… Même l'organisateur ne sait pas qui est coupable !
 2. **Intro** : la découverte du vol, puis chacun lit sa **fiche secrète**, en gardant le doigt appuyé, à l'abri des regards 🤫.
-3. **3 tours d'environ 15 minutes.** C'est **l'organisateur (Benoit)** qui mène le rythme :
+3. **3 étapes : 🥂 l'apéro, 🍽️ le plat, 🍰 le dessert.** La soirée reste normale, l'enquête tourne en fond : on enquête à table ou en s'éclipsant discrètement. C'est **l'organisateur (Benoit)** qui fait passer les étapes :
    - il appuie sur « Passer au tour suivant » sur son téléphone, et l'appli lui montre un **mot magique** ;
    - il l'**annonce à voix haute** ;
    - chacun appuie sur « Passer au tour suivant » et tape ce mot.
      Personne ne peut sauter un tour en douce.
    À chaque tour : de nouvelles **rumeurs** (certaines sont fausses !), et la **caméra** s'améliore : floue, puis pixelisée,
    et au tour 3, il faut **régler le signal** (3 boutons) pour obtenir l'image nette.
-4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. À chaque tour, chaque joueur reçoit **une énigme**,
+4. **Les pièces à conviction** : 3 codes sont cachés dans la maison. À chaque étape, chaque joueur reçoit **un témoignage** (la voisine, le livreur de bûches, un mot anonyme…) qui mène à une cachette,
    pas forcément la même que ses voisins : les joueurs sont répartis en 3 équipes (tirées au sort) qui tournent sur les 3 cachettes.
    Pas plus de 3 personnes au même endroit en même temps, et au tour 3 chacun a reçu les 3 énigmes. Chaque code donne un indice, visible seulement par celui qui l'a trouvé.
    **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
 5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
    puis **la remet exactement en place** sans rien dire.
-6. **À la fin du tour 3** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
+6. **Au café, après le dessert** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
    Benoit note les votes dans son **Tableau de bord** (onglet 🗳️ Votes, en cochant 🦃 pour ceux qui ont retrouvé la dinde).
 7. Tout le monde lance **« La grande révélation »** en même temps 🎬, puis Benoit affiche **le podium** :
    le dépouillement, le voleur (il **gagne si la majorité se trompe**), les grands détectives (voleur + dinde),
@@ -44,9 +44,9 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 ### Les nouveautés de l'appli
 - **❓ Règles** : 4 pages expliquées après l'intro, à revoir à tout moment depuis le menu.
 - **📓 Mon calepin** : chacun marque chaque suspect (suspect, innocent) et prend des notes.
-- **Quoi de neuf ?** : au début des tours 2 et 3, une fenêtre résume ce qui a changé.
+- **Quoi de neuf ?** : au plat et au dessert, une fenêtre résume ce qui a changé.
 - **Aa** (en haut à droite) : texte plus gros.
-- **🎩 Tableau de bord** (Benoit seulement) : minuteur de 15 min par tour, liste des cachettes à cocher, votes et podium.
+- **🎩 Tableau de bord** (Benoit seulement) : quoi annoncer à chaque étape (avec le mot magique), liste des cachettes à cocher, votes et podium.
 - **🤝 Règle d'or** : une rumeur ne se montre **qu'en échange d'une autre**.
 
 ### Ce qu'il faut préparer
