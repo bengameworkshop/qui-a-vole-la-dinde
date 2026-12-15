@@ -35,7 +35,7 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
    **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
 5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
    puis **la remet exactement en place** sans rien dire.
-6. **Au café, après le dessert** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
+6. **À la fin du repas** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
    Benoit note les votes dans son **Tableau de bord** (onglet 🗳️ Votes, en cochant 🦃 pour ceux qui ont retrouvé la dinde).
 7. Tout le monde lance **« La grande révélation »** en même temps 🎬, puis Benoit affiche **le podium** :
    le dépouillement, le voleur (il **gagne si la majorité se trompe**), les grands détectives (voleur + dinde),

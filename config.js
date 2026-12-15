@@ -27,14 +27,16 @@ window.DINDE = {
 
   // Les rumeurs sur la cachette : des vraies (vers le sèche-linge) et des fausses pistes
   rumeursCachette: {
+    // une rumeur par étape (apéro, plat, dessert), de plus en plus précise : impossible de trouver la dinde dès l'apéro
     vraies: [
-      "Juste au moment du vol, quelqu'un a entendu claquer… un hublot. 🤔",
+      "Pendant l'après-midi, quelqu'un a entendu un drôle de ronronnement de machine… sans savoir d'où ça venait.",
       "Une drôle d'odeur de lessive… et de dinde rôtie flottait dans le couloir.",
+      "Juste au moment du vol, quelqu'un a entendu claquer… un hublot. 🤔",
     ],
     fausses: [
+      "Au moment du vol, une porte aurait grincé quelque part dans la maison… mais laquelle ?",
       "Quelqu'un a entendu un tintement de vaisselle au moment du vol… comme si on rangeait quelque chose dans le meuble.",
-      "Des pas ont été entendus à l'étage, du côté de la salle de bain… La baignoire, peut-être ?",
-      "Le lit de l'étage a l'air drôlement bombé ce soir…",
+      "Des pas ont été entendus à l'étage… et le lit a l'air drôlement bombé ce soir. La baignoire, peut-être ?",
     ],
   },
 

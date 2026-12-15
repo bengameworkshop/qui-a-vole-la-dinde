@@ -216,6 +216,7 @@ function setup(partie) {
         { txt: RC.fausses[1], to: pick(2) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
         { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${moitie(C.cam.voit, R)}.`, to: pick(2, [culprit]), ex: [culprit] },
+        { txt: RC.vraies[2], to: pick(2, [culprit]), ex: [culprit] },
         { txt: RC.fausses[2], to: pick(2) }],
   };
   [1, 2, 3].forEach(k => { rumors[k] = rumors[k].filter(r => r.txt); });
@@ -408,7 +409,7 @@ function tuto(next = hub) {
     `<div class="card"><b>🤝 La règle d'or des rumeurs</b><br>Une rumeur ne se montre <b>qu'en échange d'une autre</b> ! Marchande, bluffe… et méfie-toi : le voleur a de fausses rumeurs.<br><br>
       <b>📩 Les témoins</b><br>À chaque étape, un témoin te confie <b>ce qu'il a vu</b> : ça mène à un code caché quelque part dans la maison. Trouve-le discrètement, remets-le en place, tape-le dans l'appli.</div>`,
     `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone. Puis, à tour de rôle, chacun annonce <b>à voix haute</b> qui il accuse et pourquoi : ${O} note les votes.<br><br>
-      🎬 Au café, tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
+      🎬 À la fin du repas, tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
       😈 Le voleur gagne si la majorité se trompe !</div>
       <button class="btn" id="ok">J'ai compris ! 🔍</button>`],
     { onShow: (k, pg) => { const b = pg.querySelector('#ok'); if (b) b.onclick = () => { ac(); LS.set('tuto:' + norm(partie()) + ':' + me().nom, true); leave(next); }; } });
@@ -450,7 +451,7 @@ function tableau() {
   const ANNONCE = {
     1: `🥂 <b>À l'apéro</b> : lance la partie avec le code de partie. Chacun regarde l'intro, lit sa fiche… et l'enquête commence !`,
     2: `🍽️ <b>Quand le plat arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(2)}</b> ! »`,
-    3: `🍰 <b>Quand le dessert arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(3)}</b> ! » Puis, au café : les accusations à voix haute, la révélation et le podium.` };
+    3: `🍰 <b>Quand le dessert arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(3)}</b> ! » Puis, à la fin du repas : les accusations à voix haute, la révélation et le podium.` };
   const pageTour = () => `<div class="small">Le fil rouge de la soirée, étape par étape :</div>
     <div class="clues">${[1, 2, 3].map(k => `<div class="clue ${k === t ? 'bonus' : k < t ? 'done' : ''}">${k < t ? '✓ ' : ''}${ANNONCE[k]}</div>`).join('')}</div>
     <div class="card tip">💡 Pas besoin de minuteur : on enquête quand on veut pendant le repas, en s'éclipsant discrètement de table.</div>`;
@@ -458,7 +459,7 @@ function tableau() {
     return `<div class="small">Coche au fur et à mesure que tu caches (et pense à tout récupérer après la partie !)</div>
       <div class="clues">${[...D.codes.map(c => [c.code, c.ou]), [D.dinde.code, '🦃 La dinde : ' + D.dinde.ou]].map(([code, ou]) =>
         `<button class="clue check ${C[code] ? 'sel' : ''}" data-c="${esc(code)}"><i>${C[code] ? '☑' : '☐'}</i> <b>${esc(code)}</b><br>${esc(ou)}</button>`).join('')}</div>`; };
-  const pageVote = () => { if (t < 3) return `<div class="clue locked">🔒 Les votes se notent au ${TOURS[3]}, avec le café.</div>`;
+  const pageVote = () => { if (t < 3) return `<div class="clue locked">🔒 Les votes se notent à la fin du repas.</div>`;
     const U = LS.get(P, {});
     return `<div class="small">Chacun annonce à voix haute qui il accuse : touche son nom pour noter son vote.</div>
       <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
