@@ -440,3 +440,7 @@ textarea { width: 100%; min-height: 96px; resize: none; border: 2px solid rgba(9
   .menu.grid .tile { padding: 7px 10px; }
   .calrow { min-height: 72px; }
 }
+
+/* bouton d'installation, bien visible au démarrage */
+.btn.install-big { background-color: var(--ciel); font-size: 18px; min-height: 52px; }
+@media (max-height: 760px) { .btn.install-big { min-height: 44px; font-size: 16px; padding: 8px 12px; } }

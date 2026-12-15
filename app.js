@@ -164,12 +164,15 @@ function pager(host, pages, o = {}) {
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const installBtn = () => installed() ? '' : `<button class="link install" id="inst">📲 Installer l'appli</button>`;
+const installBtn = (big = false) => installed() ? '' : big
+  ? `<button class="btn install-big" id="inst">📲 Installer l'appli</button>`
+  : `<button class="link install" id="inst">📲 Installer l'appli</button>`;
 function bindInstall(s) {
-  const b = s.querySelector('#inst'); if (!b) return;
-  b.onclick = async () => {
+  const b = s.querySelector('#inst'); if (b) b.onclick = () => doInstall(b);
+}
+async function doInstall(b) {
     ac();
-    if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); const r = await ev.userChoice.catch(() => ({})); if (r.outcome === 'accepted') b.remove(); return; }
+    if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); const r = await ev.userChoice.catch(() => ({})); if (r.outcome === 'accepted' && b) b.remove(); return true; }
     const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const msg = ios
       ? `<b>Sur iPhone</b>, Apple ne permet pas d'installer avec un bouton.<br><br>Dans <b>Safari</b> : touche <b>Partager</b> (le carré avec une flèche ⬆️), puis <b>« Sur l'écran d'accueil »</b>.`
@@ -177,7 +180,18 @@ function bindInstall(s) {
         ? `Ouvre le menu <b>⋮</b> du navigateur (en haut à droite), puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.`
         : `Dans <b>Chrome</b> ou <b>Edge</b>, clique sur l'icône d'installation à droite de la barre d'adresse (un petit écran avec une flèche), ou menu <b>⋮</b> › <b>« Installer »</b>.`;
     infoBox('📲 ' + msg);
-  };
+}
+/* Au démarrage, dans le navigateur : on propose tout de suite d'installer l'appli (une fois par visite) */
+function installInvite() {
+  let vu = false; try { vu = sessionStorage.getItem('dinde-invite') === '1'; sessionStorage.setItem('dinde-invite', '1'); } catch (e) {}
+  if (installed() || vu) return;
+  const o = document.createElement('div'); o.className = 'modal';
+  o.innerHTML = `<div class="card"><div class="newtitle">📲 Installe l'appli !</div>
+    Elle s'ouvrira en plein écran depuis ton écran d'accueil, comme une vraie appli, et ce sera plus fluide.
+    <div class="col"><button class="btn" id="y">Installer</button><button class="link" id="n">Plus tard</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#y').onclick = () => { o.remove(); doInstall(document.getElementById('inst')); };
+  o.querySelector('#n').onclick = () => o.remove();
 }
 function infoBox(msg, ok = 'OK') {
   const o = document.createElement('div'); o.className = 'modal';
@@ -277,9 +291,9 @@ function nameScreen() {
   const s = screen(`
     <div class="place">Noël au Bois Rouelle</div>
     <h1>Qui a volé<br>la dinde ? 🦃</h1>
+    ${installBtn(true)}
     <div class="hint">Une enquête en famille. D'abord… qui es-tu ?</div>
-    <div class="pick">${D.joueurs.map((j, i) => `<button class="btn ghost" data-i="${i}">${esc(j.nom)}</button>`).join('')}</div>
-    ${installBtn()}`, 'fit');
+    <div class="pick">${D.joueurs.map((j, i) => `<button class="btn ghost" data-i="${i}">${esc(j.nom)}</button>`).join('')}</div>`, 'fit');
   bindInstall(s);
   s.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     ac(); sfx.pop(); enableTilt(); LS.set('joueur', D.joueurs[+b.dataset.i].nom); leave(start);
@@ -904,4 +918,5 @@ function testPanel() {
 
 if (TEST) window.__dinde = { setup, partie, me };
 start();
+if (!navigator.webdriver) installInvite();
 })();
