@@ -88,10 +88,6 @@ window.DINDE = {
       cam: { voit: "des bottes en plastique et un t-shirt « À nos amours »", objets: [["TSHIRT_AMOURS", "torse"], ["BOTTES", "pieds"]] },
       trace: "Des traces de terre de jardin ont été retrouvées devant le four…",
       secret: "Tu as taillé le rosier du jardin sans demander la permission à personne." },
-    { nom: "Charles", titre: "le documentariste au cœur mexicain",
-      cam: { voit: "un grand chapeau mexicain et une caméra à la main", objets: [["SOMBRERO", "tete"], ["🎥", "main"]] },
-      trace: "Quelqu'un a entendu chuchoter « Moteur… Action ! » tout près de la cuisine…",
-      secret: "Tu filmes la soirée en cachette pour ton prochain documentaire. Personne ne doit repérer ta caméra !" },
     { nom: "Laure", titre: "la comptable qui chante comme Céline Dion",
       cam: { voit: "un micro de chanteuse et un t-shirt Céline Dion", objets: [["TSHIRT_CELINE", "torse"], ["🎤", "main"]] },
       trace: "Quelqu'un fredonnait « My Heart Will Go On » près de la cuisine juste avant le vol…",
@@ -104,5 +100,13 @@ window.DINDE = {
       cam: { voit: "un ordinateur portable et un t-shirt geek", objets: [["TSHIRT_GEEK", "torse"], ["💻", "main"]] },
       trace: "On a retrouvé une manette de jeu vidéo abandonnée sur le plan de travail de la cuisine…",
       secret: "Tu as changé le mot de passe du wifi en « DINDE2026 » sans prévenir personne." },
+  ],
+  // Joueurs absents cette année : gardés de côté, l'appli les ignore.
+  // Pour remettre quelqu'un dans la partie, déplace simplement son bloc dans « joueurs » ci-dessus.
+  absents: [
+    { nom: "Charles", titre: "le documentariste au cœur mexicain",
+      cam: { voit: "un grand chapeau mexicain et une caméra à la main", objets: [["SOMBRERO", "tete"], ["🎥", "main"]] },
+      trace: "Quelqu'un a entendu chuchoter « Moteur… Action ! » tout près de la cuisine…",
+      secret: "Tu filmes la soirée en cachette pour ton prochain documentaire. Personne ne doit repérer ta caméra !" },
   ],
 };

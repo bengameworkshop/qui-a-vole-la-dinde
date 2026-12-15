@@ -112,6 +112,7 @@ Liens pratiques :
 - `organisateur` : celui qui cache tout et fait passer les tours.
 - `lieux` : où chacun se trouvait au moment du vol.
 - `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, son petit secret.
+- `absents` : les joueurs qui ne viennent pas cette année (Charles), gardés de côté. Pour en remettre un, déplace son bloc dans `joueurs`.
 - `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 
 Après une modification, il suffit de redéposer le fichier modifié sur GitHub.

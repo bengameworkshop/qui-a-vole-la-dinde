@@ -235,7 +235,7 @@ function setup(partie) {
   /* La vidéo a été piratée : la moitié des téléphones montrent la vraie image (le voleur),
      l'autre moitié une image truquée (le faux suspect). Le faux suspect et le voleur voient la vraie. */
   const autres = shuffle(P.filter(n => n !== culprit && n !== faux).sort(), rng(hashStr('video|' + norm(partie))));
-  const truquee = autres.slice(0, Math.ceil((autres.length + 1) / 2));
+  const truquee = autres.slice(0, Math.floor((autres.length + 1) / 2));   // autant de téléphones avec la vraie et la fausse vidéo
   return { culprit, faux, lone, where, groups, cleared, rumors, leurre, duo, truquee };
 }
 function moitie(voit, R) {   // un seul des deux signes distinctifs
@@ -654,14 +654,20 @@ ${backBtn}`, 'fit');
   const closeness = i => Math.max(0, 1 - Math.abs(vals[i] - target[i]) / 45);   // 1 = parfait
   function quality() { return t < 3 ? 0 : solved ? 1 : Math.min(...[0, 1, 2].map(closeness)); }
 
+  const t0 = performance.now();
   function draw() {
     if (!base) return;
     c.putImageData(base, 0, 0);
-    // silhouette
+    // la silhouette marche d'un bout à l'autre de l'image, la dinde sous le bras (8 images/s, comme une vraie caméra)
+    const ph = (performance.now() - t0) / 1000;
+    const dx = 62 * Math.sin(ph * Math.PI * 2 / 10);             // va-et-vient lent
+    const v = Math.abs(Math.cos(ph * Math.PI * 2 / 10));          // vitesse : on piétine aux demi-tours
+    const pas = Math.sin(ph * 9) * 9 * v, bob = Math.abs(Math.sin(ph * 9)) * 3 * v;
+    c.save(); c.translate(dx, -bob);
     c.fillStyle = 'rgba(5,10,5,.92)';
     c.beginPath(); c.arc(170, 250, 24, 0, 7); c.fill();
     c.beginPath(); c.moveTo(140, 278); c.quadraticCurveTo(170, 266, 200, 278); c.lineTo(212, 372); c.lineTo(128, 372); c.closePath(); c.fill();
-    c.fillRect(136, 368, 22, 66); c.fillRect(182, 368, 22, 66);
+    c.fillRect(136 + pas, 368, 22, 66 + bob); c.fillRect(182 - pas, 368, 22, 66 + bob);
     const q = quality();
     const px = t === 1 ? 3 : t === 2 ? 8 : Math.round(6 + Math.pow(q, 3) * 154);   // 6 (bouillie) → 160 (net)
     const POS = { torse: [170, 326, 100], pieds: [170, 418, 78], visage: [170, 254, 56], tete: [170, 216, 92], main: [236, 322, 56] };
@@ -670,6 +676,7 @@ ${backBtn}`, 'fit');
       const P = POS[where] || POS.main; pix(c, what, P[0], P[1], P[2], px);
     });
     pix(c, '🦃', 100, 322, 58, t === 1 ? 7 : 12);
+    c.restore();
     if (t === 3 && !solved) {   // parasites tant que ce n'est pas réglé
       const noiseAmt = 1 - q;
       for (let k = 0; k < 120 * noiseAmt; k++) { c.fillStyle = `rgba(200,255,200,${Math.random() * 0.35})`; c.fillRect(Math.random() * 360, Math.random() * 480, rand(2, 40), rand(1, 3)); }
@@ -684,6 +691,7 @@ ${backBtn}`, 'fit');
       d[i] = l * 0.55; d[i + 1] = l * 1.05; d[i + 2] = l * 0.6;
     }
     base = im; draw();
+    const anim = setInterval(draw, 125); onCleanup(() => clearInterval(anim));
   };
   img.src = 'bg/maison2.jpg';
 
