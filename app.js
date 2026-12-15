@@ -772,6 +772,18 @@ function pix(c, what, x, y, size, px) {
   } else {
     g.font = `${px * 0.9}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(what, px / 2, px / 2 + px * 0.05);
   }
+  /* Image floue : on mélange les pixels de l'objet. Les couleurs restent, mais plus la forme
+     (sinon on reconnaît un ballon rond, même en gros pixels). Le mélange diminue quand on règle le signal. */
+  const melange = px <= 12 ? 1 : px < 60 ? Math.max(0, 1 - (px - 12) / 48) : 0;
+  if (melange > 0) {
+    const im = g.getImageData(0, 0, px, px), d = im.data, n = px * px, R = rng(hashStr('flou|' + what + '|' + px));
+    for (let i = n - 1; i > 0; i--) {
+      if (R() > melange) continue;
+      const j = Math.floor(R() * (i + 1));
+      for (let k = 0; k < 4; k++) { const t = d[i * 4 + k]; d[i * 4 + k] = d[j * 4 + k]; d[j * 4 + k] = t; }
+    }
+    g.putImageData(im, 0, 0);
+  }
   c.imageSmoothingEnabled = false; c.globalAlpha = 0.92; c.drawImage(o, x - size / 2, y - size / 2, size, size); c.globalAlpha = 1;
 }
 
