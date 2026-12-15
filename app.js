@@ -192,6 +192,8 @@ function setup(partie) {
   const R = rng(hashStr('dinde|' + norm(partie)));
   const P = (D.joueurs || []).map(j => j.nom);
   const order = shuffle(P, R);
+  const oi = order.findIndex(n => isOrga(n));   // l'organisateur ne peut jamais être le voleur
+  if (oi === 0) { order.splice(0, 1); order.splice(1 + Math.floor(R() * (order.length - 1)), 0, P.find(n => isOrga(n))); }
   const culprit = order[0], faux = order[1], lone = order[2];
   const lieux = shuffle(D.lieux.map((_, i) => i), R);
   const where = { [lone]: lieux[0], [culprit]: lieux[0] };   // l'alibi (faux) du coupable : avec la personne seule
@@ -230,7 +232,11 @@ function setup(partie) {
     });
   });
   const duo = shuffle([culprit, lone], R);   // bonus des 3 pièces : il reste ces deux-là
-  return { culprit, faux, lone, where, groups, cleared, rumors, leurre, duo };
+  /* La vidéo a été piratée : la moitié des téléphones montrent la vraie image (le voleur),
+     l'autre moitié une image truquée (le faux suspect). Le faux suspect et le voleur voient la vraie. */
+  const autres = shuffle(P.filter(n => n !== culprit && n !== faux).sort(), rng(hashStr('video|' + norm(partie))));
+  const truquee = autres.slice(0, Math.ceil((autres.length + 1) / 2));
+  return { culprit, faux, lone, where, groups, cleared, rumors, leurre, duo, truquee };
 }
 function moitie(voit, R) {   // un seul des deux signes distinctifs
   const parts = voit.split(' et ');
@@ -378,6 +384,7 @@ function nouveautes(t) {
     nR ? `🗣️ <b>${nR} nouvelle${nR > 1 ? 's' : ''} rumeur${nR > 1 ? 's' : ''}</b> pour toi` : `🗣️ Pas de nouvelle rumeur pour toi… échange avec les autres !`,
     t === 2 ? `📹 La caméra est moins floue : on devine des couleurs` : `📹 Tu peux maintenant <b>régler la caméra</b> pour une image nette`,
     !isOrga(p.nom) ? `📩 Un nouveau <b>témoignage</b> t'attend dans « Pièces à conviction »` : '',
+    t === 3 ? `⚠️ Rumeur : la vidéo aurait été <b>piratée</b> sur certains téléphones… Comparez vos caméras !` : '',
     t === 3 ? `⚖️ Tu peux maintenant <b>accuser</b> le voleur` : ''].filter(Boolean);
   infoBox(`<div class="newtitle">${TOURS[t]} : quoi de neuf ?</div><ul class="news">${items.map(x => `<li>${x}</li>`).join('')}</ul>`, 'On y va ! 🔍');
 }
@@ -541,7 +548,7 @@ function fichePages(p, G) {
     const outils = [
       `<b>Ton alibi de secours :</b> si ${G.lone} jure qu'il·elle était seul·e, réponds : « Tu étais tellement dans ton truc que tu ne m'as pas vu·e ! J'étais resté·e près de l'entrée. » Et décris le lieu (${lieu(G.where[G.lone])}) pour faire vrai.`,
       `<b>Tes fausses rumeurs :</b> dans ton écran « Rumeurs », certaines rumeurs sont <b>fausses</b> et accusent ${G.faux}. Montre-les comme si on te les avait vraiment glissées à l'oreille.`,
-      `<b>Ta caméra truquée :</b> garde le doigt appuyé <b>une seconde</b> sur l'image de la caméra : elle montrera les objets de ${G.faux}. Refais-le pour revenir à la vraie image. Personne ne voit de bouton 😉`,
+      `<b>Tu as piraté la vidéo :</b> sur la moitié des téléphones, la caméra montre les objets de ${G.faux} au lieu des tiens ! Et sur le tien, garde le doigt appuyé <b>une seconde</b> sur l'image pour afficher la fausse version (refais-le pour revenir). Personne ne voit de bouton 😉`,
       `<b>Les pièces à conviction :</b> la n°1 révèle que la dinde est au rez-de-chaussée : si tu la trouves, garde-la pour toi. La n°2 innocente 4 personnes, jamais toi : fais croire que tu l'as trouvée… et que ton nom est dedans !`,
       `<b>Éloigne-les de la dinde :</b> parle du bruit de vaisselle, des pas à l'étage, du lit bizarrement bombé… et si quelqu'un traîne près de la buanderie, trouve-lui vite une autre occupation 😉`,
       `<b>Joue l'enquêteur zélé :</b> interroge tout le monde sur son alibi, prends des notes, et pose beaucoup de questions à ${G.faux}.`];
@@ -613,7 +620,8 @@ function fakeRumors(G) {
    Tour 3 : le signal est brouillé : il faut régler 3 boutons pour obtenir l'image nette (une fois réussi, c'est gardé). */
 function camera(truquee = false) {
   const G = setup(partie()), t = tour(), p = me(), isThief = p.nom === G.culprit;
-  const C = D.joueurs.find(j => j.nom === (isThief && truquee ? G.faux : G.culprit));
+  const fausse = isThief ? truquee : G.truquee.includes(p.nom);   // ce téléphone montre-t-il la vidéo piratée ?
+  const C = D.joueurs.find(j => j.nom === (fausse ? G.faux : G.culprit));
   const okKey = 'camok:' + norm(partie()) + ':' + p.nom;
   let solved = t === 3 && LS.get(okKey, false);
   setScene('maison2');
@@ -625,7 +633,7 @@ function camera(truquee = false) {
   const knobs = ['📻 Fréquence', '🌗 Contraste', '🔍 Mise au point'];
   const s = screen(`<h1>📹 La caméra</h1>
     <div class="cctv ${t === 3 && !solved ? '' : 'big'}"><canvas id="cv" width="360" height="480"></canvas><div class="scan"></div>
-      <div class="rec">● REC  CAM 2 · MAISON  16:13</div></div>
+      <div class="rec">● REC  CAM 2 · MAISON</div></div>
     <div class="clue" id="cap">${caption()}</div>
     ${t === 3 && !solved ? `<div class="tuner">${knobs.map((k, i) => `<label><span>${k}<b class="bars" id="b${i}">▂</b></span><input type="range" min="0" max="100" value="${[8, 92, 15][i]}" data-k="${i}"></label>`).join('')}</div>` : ''}
 ${backBtn}`, 'fit');
@@ -853,7 +861,7 @@ function reveal() {
        <div class="clues">
         <div class="clue">🏠 La dinde était cachée <b>${esc(D.dinde.ou)}</b> !</div>
         <div class="clue">🕰️ Son alibi ne tenait pas : ${esc(G.culprit)} prétendait être avec <b>${esc(G.lone)}</b>… qui était tout·e seul·e.</div>
-        <div class="clue">📹 La caméra l'avait trahi·e : ${esc(C.cam.voit)}.</div>
+        <div class="clue">📹 La vraie vidéo l'avait trahi·e : ${esc(C.cam.voit)}. Sur ${G.truquee.length} téléphones, la vidéo piratée montrait ${esc(G.faux)} à la place !</div>
        </div>`,
       `<div class="place">Et les autres ?</div>
        <div class="clues">
@@ -870,7 +878,7 @@ function testPanel() {
   const s = screen(`<h1>🧪 Test</h1>
     <div class="card tip">Partie <b>${esc(partie())}</b> · tour <b>${tour()}</b><br>
       Voleur : <b>${G.culprit}</b><br>Seul·e (faux alibi du voleur) : <b>${G.lone}</b><br>
-      Faux suspect : <b>${G.faux}</b><br>Fausse piste (rumeur du plat) : <b>${G.leurre}</b><br>Dinde : <b>${esc(D.dinde.ou)}</b> (code ${esc(D.dinde.code)})<br>Mots magiques : tour 2 <b>${motDuTour(2)}</b>, tour 3 <b>${motDuTour(3)}</b><br>Organisateur : <b>${esc(D.organisateur || '—')}</b><br>Énigmes (pièce n° aux tours 1/2/3) : ${D.joueurs.filter(j => !isOrga(j.nom)).map(j => `${esc(j.nom)} ${pistes(j.nom).map(i => i + 1).join('-')}`).join(', ')}<br>
+      Faux suspect : <b>${G.faux}</b><br>Vidéo piratée sur : ${G.truquee.join(', ')}<br>Fausse piste (rumeur du plat) : <b>${G.leurre}</b><br>Dinde : <b>${esc(D.dinde.ou)}</b> (code ${esc(D.dinde.code)})<br>Mots magiques : tour 2 <b>${motDuTour(2)}</b>, tour 3 <b>${motDuTour(3)}</b><br>Organisateur : <b>${esc(D.organisateur || '—')}</b><br>Énigmes (pièce n° aux tours 1/2/3) : ${D.joueurs.filter(j => !isOrga(j.nom)).map(j => `${esc(j.nom)} ${pistes(j.nom).map(i => i + 1).join('-')}`).join(', ')}<br>
       Innocentés par la pièce n°2 : ${list(G.cleared)}<br><br>
       Codes cachés : ${D.codes.map(c => `<b>${esc(c.code)}</b> (${esc(c.ou)})`).join(', ')}</div>
     <div class="hint">Voir la partie comme…</div>
