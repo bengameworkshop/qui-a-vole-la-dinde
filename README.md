@@ -35,10 +35,10 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
    **Celui qui trouve les 3 débloque un bonus décisif** : il ne reste que 2 suspects.
 5. **La dinde** : celui qui la trouve tape le mot écrit sur son étiquette (`GLOUGLOU`) dans « Pièces à conviction » pour le prouver,
    puis **la remet exactement en place** sans rien dire.
-6. **À la fin du repas** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse :
-   Benoit note les votes dans son **Tableau de bord** (onglet 🗳️ Votes, en cochant 🦃 pour ceux qui ont retrouvé la dinde).
+6. **À la fin du repas** : chacun accuse dans « Accuser ». Puis, à tour de rôle, chacun annonce **à voix haute** qui il accuse **et pourquoi** (le mobile) :
+   Benoit note les votes dans son **Tableau de bord** (onglet 🗳️ Votes, en cochant 🧩 bon mobile et 🦃 dinde retrouvée).
 7. Tout le monde lance **« La grande révélation »** en même temps 🎬, puis Benoit affiche **le podium** :
-   le dépouillement, le voleur (il **gagne si la majorité se trompe**), les grands détectives (voleur + dinde),
+   le dépouillement, le voleur (il **gagne si la majorité se trompe**), les grands détectives (qui + pourquoi + la dinde),
    les fins limiers, et le plus soupçonné à tort.
 
 ### Les nouveautés de l'appli
@@ -111,7 +111,7 @@ Liens pratiques :
 - `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
 - `organisateur` : celui qui cache tout et fait passer les tours.
 - `lieux` : où chacun se trouvait au moment du vol.
-- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, et son **mobile** (sa raison de vouloir la dinde : tout le monde en a un, seul celui du voleur est le vrai).
+- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, et son **mobile** (sa raison de vouloir la dinde : tout le monde en a un, seul celui du voleur est le vrai). Les mobiles sont rangés en 3 familles (`famillesMobile`) : au plat, une rumeur vraie dit la famille du mobile du voleur.
 - `absents` : les joueurs qui ne viennent pas cette année (Charles), gardés de côté. Pour en remettre un, déplace son bloc dans `joueurs`.
 - `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 

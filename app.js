@@ -227,7 +227,9 @@ function setup(partie) {
         { txt: D.joueurs.find(j => j.nom === leurre).trace, to: pick(2, [culprit, leurre]), ex: [culprit, leurre], fausse: true },
         { txt: `Il paraît que ${faux} a disparu un bon moment au moment du vol… Très louche !`, to: pick(3, [faux]), ex: [faux] },
         { txt: RC.vraies[1], to: pick(2, [culprit]), ex: [culprit] },
-        { txt: RC.fausses[1], to: pick(2) }],
+        { txt: RC.fausses[1], to: pick(2) },
+        // le mobile du voleur, en version vague : on sait seulement de quelle « famille » de mobile il s'agit (2 ou 3 suspects)
+        { txt: (D.famillesMobile && C.famille) ? '🧩 ' + D.famillesMobile[C.famille] : '', to: pick(2, [culprit]), ex: [culprit] }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
         { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${moitie(C.cam.voit, R)}.`, to: pick(2, [culprit]), ex: [culprit] },
         { txt: RC.vraies[2], to: pick(2, [culprit]), ex: [culprit] },
@@ -429,7 +431,7 @@ function tuto(next = hub) {
       Chaque indice (objet, bruit, trace…) correspond à <b>une seule personne</b>.<br>Enquête quand tu veux : à table, ou en t'éclipsant discrètement.</div>`,
     `<div class="card"><b>🤝 La règle d'or des rumeurs</b><br>Une rumeur ne se montre <b>qu'en échange d'une autre</b> ! Marchande, bluffe… et méfie-toi : le voleur a de fausses rumeurs.<br><br>
       <b>📩 Les témoins</b><br>À chaque étape, un témoin te confie <b>ce qu'il a vu</b> : ça mène à un code caché quelque part dans la maison. Trouve-le discrètement, remets-le en place, tape-le dans l'appli.</div>`,
-    `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone. Puis, à tour de rôle, chacun annonce <b>à voix haute</b> qui il accuse et pourquoi : ${O} note les votes.<br><br>
+    `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone, puis annonce <b>à voix haute</b> qui et <b>pourquoi</b> (le mobile) : ${O} note.<br><br>
       🎬 À la fin du repas, tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
       😈 Le voleur gagne si la majorité se trompe !</div>
       <button class="btn" id="ok">J'ai compris ! 🔍</button>`],
@@ -482,8 +484,8 @@ function tableau() {
         `<button class="clue check ${C[code] ? 'sel' : ''}" data-c="${esc(code)}"><i>${C[code] ? '☑' : '☐'}</i> <b>${esc(code)}</b><br>${esc(ou)}</button>`).join('')}</div>`; };
   const pageVote = () => { if (t < 3) return `<div class="clue locked">🔒 Les votes se notent à la fin du repas.</div>`;
     const U = LS.get(P, {});
-    return `<div class="small">Chacun annonce à voix haute qui il accuse : touche son nom pour noter son vote.</div>
-      <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
+    return `<div class="small">1. Chacun annonce à voix haute <b>qui</b> il accuse et <b>pourquoi</b> : touche son nom pour noter.<br>2. Après la révélation, coche 🧩 (bon mobile) et 🦃 (dinde retrouvée), puis affiche le podium.</div>
+      <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.mob ? ' 🧩' : ''}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
       <button class="btn" id="pod">🏆 Afficher le podium</button>`; };
   const PG = pager(s.querySelector('#pgr'), [pageTour, pageCache, pageVote], { tabs: ['📣 Annonces', '📦 Cachettes', '🗳️ Votes'], swipe: false, start: t === 3 ? 2 : 0, onShow: (k, pg) => {
     if (k === 1) pg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const C = LS.get('cache:' + norm(partie()), {}); C[b.dataset.c] = !C[b.dataset.c]; LS.set('cache:' + norm(partie()), C); tone(600, 0.04, 'triangle', 0.08);
@@ -496,16 +498,18 @@ function tableau() {
   bindBack(s);
 }
 function noteVote(nom, done) {
-  const P = 'urne:' + norm(partie()), U = LS.get(P, {}), v = U[nom] || {}; let qui = v.qui, dinde = !!v.dinde;
+  const P = 'urne:' + norm(partie()), U = LS.get(P, {}), v = U[nom] || {}; let qui = v.qui, dinde = !!v.dinde, mob = !!v.mob;
   const o = document.createElement('div'); o.className = 'modal';
   o.innerHTML = `<div class="card"><div class="newtitle">${esc(nom)} accuse…</div>
     <div class="pick">${D.joueurs.filter(j => j.nom !== nom).map(j => `<button class="btn ghost ${qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
-    <button class="link check ${dinde ? 'sel' : ''}" id="dd">${dinde ? '☑' : '☐'} 🦃 A retrouvé la dinde</button>
+    <div class="seg"><button class="link check ${mob ? 'sel' : ''}" id="mb">${mob ? '☑' : '☐'} 🧩 Bon mobile</button>
+    <button class="link check ${dinde ? 'sel' : ''}" id="dd">${dinde ? '☑' : '☐'} 🦃 A retrouvé la dinde</button></div>
     <div class="col"><button class="btn" id="y">Noter</button><button class="link" id="n">Annuler</button></div></div>`;
   document.body.appendChild(o); onCleanup(() => o.remove());
   o.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qui = b.dataset.q; o.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.04, 'triangle', 0.08); });
   const dd = o.querySelector('#dd'); dd.onclick = () => { dinde = !dinde; dd.classList.toggle('sel', dinde); dd.textContent = (dinde ? '☑' : '☐') + ' 🦃 A retrouvé la dinde'; };
-  o.querySelector('#y').onclick = () => { U[nom] = { qui, dinde }; LS.set(P, U); o.remove(); sfx.pop(); done(); };
+  const mb = o.querySelector('#mb'); mb.onclick = () => { mob = !mob; mb.classList.toggle('sel', mob); mb.textContent = (mob ? '☑' : '☐') + ' 🧩 Bon mobile'; };
+  o.querySelector('#y').onclick = () => { U[nom] = { qui, dinde, mob }; LS.set(P, U); o.remove(); sfx.pop(); done(); };
   o.querySelector('#n').onclick = () => o.remove();
 }
 
@@ -515,8 +519,8 @@ function podium() {
   const G = setup(partie()), U = LS.get('urne:' + norm(partie()), {}), V = G.culprit;
   const votants = Object.keys(U).filter(n => n !== V && U[n].qui);
   const compte = {}; Object.values(U).forEach(v => { if (v.qui) compte[v.qui] = (compte[v.qui] || 0) + 1; });
-  const justes = votants.filter(n => U[n].qui === V), grands = justes.filter(n => U[n].dinde), fins = justes.filter(n => !U[n].dinde);
-  const dindes = Object.keys(U).filter(n => U[n].dinde);
+  const justes = votants.filter(n => U[n].qui === V), grands = justes.filter(n => U[n].dinde && U[n].mob), fins = justes.filter(n => !(U[n].dinde && U[n].mob));
+  const dindes = Object.keys(U).filter(n => U[n].dinde), mobs = Object.keys(U).filter(n => n !== V && U[n].mob && U[n].qui === V);
   const max = Math.max(1, ...Object.values(compte));
   const tort = Object.entries(compte).filter(([n]) => n !== V).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const gagne = justes.length * 2 <= votants.length;
@@ -527,9 +531,10 @@ function podium() {
     `<div class="place">🏆 Le podium</div>
      <div class="card verdict">${gagne ? `😈 <b>${esc(V)}</b> s'en sort ! Seulement ${justes.length} voix sur ${votants.length} : le voleur gagne !` : `🚔 <b>${esc(V)}</b> est démasqué·e par ${justes.length} voix sur ${votants.length} !`}</div>
      <div class="clues">
-       <div class="clue">🏆 <b>Grand${grands.length > 1 ? 's' : ''} détective${grands.length > 1 ? 's' : ''}</b> (voleur + dinde) : ${grands.length ? list(grands) : 'personne…'}</div>
+       <div class="clue">🏆 <b>Grand${grands.length > 1 ? 's' : ''} détective${grands.length > 1 ? 's' : ''}</b> (qui + pourquoi + la dinde) : ${grands.length ? list(grands) : 'personne…'}</div>
        <div class="clue">🕵️ <b>Fins limiers</b> (voleur démasqué) : ${fins.length ? list(fins) : 'personne…'}</div>
        <div class="clue">🦃 <b>Dinde retrouvée par</b> : ${dindes.length ? list(dindes) : 'personne !'}</div>
+       <div class="clue">🧩 <b>Mobile trouvé par</b> : ${mobs.length ? list(mobs) : 'personne !'}</div>
        ${tort ? `<div class="clue">🎭 <b>Le plus soupçonné à tort</b> : ${esc(tort[0])} (${tort[1]} voix)</div>` : ''}
      </div>`], { start: 0 });
   setTimeout(() => { sfx.win(); confetti(100); }, 400);
@@ -633,7 +638,9 @@ function rumeurs() {
 /* Les fausses rumeurs que le voleur peut montrer comme « preuves » : elles accusent le faux suspect */
 function fakeRumors(G) {
   const F = D.joueurs.find(j => j.nom === G.faux);
-  return [{ k: 2, txt: F.trace }, { k: 3, txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${F.cam.voit.split(' et ')[0]}.` }];
+  const C = D.joueurs.find(j => j.nom === G.culprit);
+  const fm = (D.famillesMobile && F.famille && F.famille !== C.famille) ? [{ k: 2, txt: '🧩 ' + D.famillesMobile[F.famille] }] : [];
+  return [{ k: 2, txt: F.trace }, ...fm, { k: 3, txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${F.cam.voit.split(' et ')[0]}.` }];
 }
 
 /* --- Caméra de surveillance ---
