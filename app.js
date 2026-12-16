@@ -246,6 +246,13 @@ function setup(partie) {
       for (const { r } of cands) { if (have >= need) break; r.to.push(n); have++; }
     });
   });
+  /* Les mobiles circulent : à chaque tour, chacun entend parler du mobile d'une autre personne (jamais le sien, jamais deux fois le même).
+     Tout le monde a un mobile : ce n'est pas un indice, juste de quoi se soupçonner à table. Tirage à part pour ne rien changer au reste. */
+  const ordre = shuffle(P.slice().sort(), rng(hashStr('mobiles|' + norm(partie))));
+  [1, 2, 3].forEach(k => ordre.forEach((n, i) => {
+    const sujet = D.joueurs.find(j => j.nom === ordre[(i + k) % ordre.length]);
+    if (sujet && sujet.mobileRumeur) rumors[k].push({ txt: '🧩 ' + sujet.mobileRumeur, to: [n], mobile: true });
+  }));
   const duo = shuffle([culprit, lone], R);   // bonus des 3 pièces : il reste ces deux-là
   /* La vidéo a été piratée : la moitié des téléphones montrent la vraie image (le voleur),
      l'autre moitié une image truquée (le faux suspect). Le faux suspect et le voleur voient la vraie. */
@@ -415,7 +422,7 @@ function tuto(next = hub) {
       😈 <b>Voleur :</b> fais accuser quelqu'un d'autre.<br><br>
       L'enquête est le <b>fil rouge de la soirée</b> : 🥂 apéro, 🍽️ plat, 🍰 dessert. À chaque étape, ${O} annonce un <b>mot magique</b> qui débloque la suite.</div>`,
     `<div class="card"><b>🔎 Enquêter</b><br>
-      📜 <b>Ta fiche :</b> ton rôle et ton alibi.<br>
+      📜 <b>Ta fiche :</b> ton rôle, ton alibi et ton mobile.<br>
       🗣️ <b>Rumeurs :</b> des bruits qui courent… certains sont faux !<br>
       📹 <b>Caméra :</b> elle devient plus nette à chaque tour.<br>
       📓 <b>Calepin :</b> note qui tu soupçonnes.<br><br>
@@ -571,7 +578,7 @@ function fichePages(p, G) {
     return [
       head(`<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`) + `<div class="sec">Cet après-midi, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.</div>
         <div class="sec">Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !</div>`,
-      `<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
+      `${j.mobile ? `<div class="sec"><b>🧩 Ton vrai mobile :</b> ${j.mobile}</div>` : ''}<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
         <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et elle pourrait te reconnaître à : <b>${j.cam.voit}</b>.</div>`,
       boite(0, 2), boite(2, 4), boite(4, 6), regles];
   }
@@ -587,7 +594,7 @@ function fichePages(p, G) {
   }
   return [
     head(`<div class="role good">😇 Tu es innocent·e</div>`) + `<div class="sec">${alibi}</div>`,
-    `<div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
+    `${j.mobile ? `<div class="sec"><b>🧩 Ton mobile :</b> ${j.mobile}<br><i>Tu n'as rien volé… mais avoue que l'idée t'a traversé l'esprit ! Chacun a le sien, et à table, ça peut te rendre suspect·e.</i></div>` : ''}<div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
     regles];
 }
 function fiche() {
@@ -889,7 +896,7 @@ function reveal() {
     pager(s2.querySelector('#pgr'), [
       `<div class="place">La vérité éclate !</div>
        <div class="culprit">🦃 ${esc(G.culprit)} ! 🦃</div>
-       <div class="hint">${esc(C.titre)}</div>
+       <div class="hint">${esc(C.titre)}${C.mobileRumeur ? `<span class="small">🧩 Le mobile : ${esc(C.mobileRumeur)}</span>` : ''}</div>
        <div class="card verdict">${verdict}</div>`,
       `<div class="place">Comment ${esc(G.culprit)} s'est trahi·e</div>
        <div class="clues">

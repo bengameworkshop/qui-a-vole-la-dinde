@@ -111,7 +111,7 @@ Liens pratiques :
 - `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
 - `organisateur` : celui qui cache tout et fait passer les tours.
 - `lieux` : où chacun se trouvait au moment du vol.
-- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit.
+- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, et son **mobile** (sa raison de vouloir la dinde : tout le monde en a un, seul celui du voleur est le vrai).
 - `absents` : les joueurs qui ne viennent pas cette année (Charles), gardés de côté. Pour en remettre un, déplace son bloc dans `joueurs`.
 - `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 
