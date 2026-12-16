@@ -444,3 +444,10 @@ textarea { width: 100%; min-height: 96px; resize: none; border: 2px solid rgba(9
 /* bouton d'installation, bien visible au démarrage */
 .btn.install-big { background-color: var(--ciel); font-size: 18px; min-height: 52px; }
 @media (max-height: 760px) { .btn.install-big { min-height: 44px; font-size: 16px; padding: 8px 12px; } }
+
+/* accusation : la liste des mobiles */
+.mobs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.mobs .btn { min-height: 44px; padding: 8px 12px; font-size: 16px; width: 100%; }
+.mobs .btn.sel { background-color: var(--rose); box-shadow: var(--ombre), inset 0 0 0 3px var(--sang); }
+@media (max-height: 760px) { .mobs { gap: 6px; } .mobs .btn { min-height: 38px; font-size: 15px; padding: 5px 10px; } }
+@media (max-height: 760px) { .screen.fit > .card.recap { display: none; } }

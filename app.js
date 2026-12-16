@@ -420,7 +420,7 @@ function tuto(next = hub) {
   const O = esc(D.organisateur || "l'organisateur");
   pager(s.querySelector('#pgr'), [
     `<div class="card"><b>🎯 Le but</b><br>La dinde a disparu, et le voleur est parmi vous !<br><br>
-      😇 <b>Innocent·e :</b> retrouve la dinde (une vraie fausse dinde est cachée dans la maison) et démasque le voleur.<br>
+      😇 <b>Innocent·e :</b> pour gagner, trouve <b>qui</b> a volé la dinde, <b>pourquoi</b> (son mobile) et <b>où</b> elle est cachée (une vraie fausse dinde t'attend dans la maison).<br>
       😈 <b>Voleur :</b> fais accuser quelqu'un d'autre.<br><br>
       L'enquête est le <b>fil rouge de la soirée</b> : 🥂 apéro, 🍽️ plat, 🍰 dessert. À chaque étape, ${O} annonce un <b>mot magique</b> qui débloque la suite.</div>`,
     `<div class="card"><b>🔎 Enquêter</b><br>
@@ -599,7 +599,7 @@ function fichePages(p, G) {
   }
   return [
     head(`<div class="role good">😇 Tu es innocent·e</div>`) + `<div class="sec">${alibi}</div>`,
-    `${j.mobile ? `<div class="sec"><b>🧩 Ton mobile :</b> ${j.mobile}<br><i>Tu n'as rien volé… mais avoue que l'idée t'a traversé l'esprit ! Chacun a le sien, et à table, ça peut te rendre suspect·e.</i></div>` : ''}<div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
+    `${j.mobile ? `<div class="sec"><b>🧩 Ton mobile :</b> ${j.mobile}<br><i>Tu n'as rien volé… mais avoue que l'idée t'a traversé l'esprit ! Chacun a le sien, et à table, ça peut te rendre suspect·e.</i></div>` : ''}<div class="sec"><b>🎯 Pour gagner, trouve :</b><br>🕵️ <b>qui</b> a volé la dinde,<br>🧩 <b>pourquoi</b> (son mobile),<br>${isOrga(p.nom) ? "🦃 et toi, pas besoin du <b>où</b> : c'est toi qui as caché la dinde !" : "🦃 <b>où</b> elle est cachée : une vraie fausse dinde t'attend quelque part dans la maison !"}</div>`,
     regles];
 }
 function fiche() {
@@ -868,18 +868,25 @@ function codes() {
 function accuser() {
   setScene('coucher2');
   const p = me(), key = 'vote:' + norm(partie()) + ':' + p.nom, v = LS.get(key, {});
-  const s = screen(`<h1>⚖️ J'accuse !</h1>
-    <div class="hint">Qui a volé la dinde ?</div>
-    <div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${v.qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
+  const mobiles = D.joueurs.filter(j => j.mobileCourt).map(j => ({ nom: j.nom, txt: j.mobileCourt }))
+    .sort((a, b) => a.txt.localeCompare(b.txt));   // pas dans l'ordre des joueurs, pour ne rien souffler
+  const s = screen(`<h1>⚖️ J'accuse !</h1><div id="pgr"></div>
     <div class="card recap" id="recap"></div>
     <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'fit');
-  let qui = v.qui;
-  const recap = () => { s.querySelector('#recap').innerHTML = `« C'est <b>${esc(qui || '…')}</b> qui a volé la dinde ! »`; };
-  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); recap(); });
+  let qui = v.qui, pourquoi = v.pourquoi;
+  const recap = () => { s.querySelector('#recap').innerHTML = `« C'est <b>${esc(qui || '…')}</b>, pour ${pourquoi ? '<b>' + esc(mobiles.find(m => m.nom === pourquoi).txt.toLowerCase()) + '</b>' : '…'} ! »`; };
+  const P = pager(s.querySelector('#pgr'), [
+    () => `<div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>`,
+    () => `<div class="mobs">${mobiles.map(m => `<button class="btn ghost ${pourquoi === m.nom ? 'sel' : ''}" data-m="${esc(m.nom)}">${esc(m.txt)}</button>`).join('')}</div>`],
+    { tabs: ['1. Qui ?', '2. Pourquoi ?'], swipe: false, onShow: (k, pg) => {
+      pg.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; tone(600, 0.05, 'triangle', 0.1); recap(); setTimeout(() => P.show(1), 200); });
+      pg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { ac(); pourquoi = b.dataset.m; pg.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); recap(); });
+    } });
   recap();
   s.querySelector('#ok').onclick = () => {
-    if (!qui) { sfx.nope(); return; }
-    LS.set(key, { qui }); sfx.win(); leave(hub);
+    if (!qui) { sfx.nope(); P.show(0); return; }
+    if (!pourquoi) { sfx.nope(); P.show(1); return; }
+    LS.set(key, { qui, pourquoi }); sfx.win(); leave(hub);
   };
   bindBack(s);
 }
@@ -896,7 +903,9 @@ function reveal() {
     if (p.nom === G.culprit) verdict = 'Alors, as-tu réussi à brouiller les pistes ? 😈';
     else {
       const dinde = LS.get('dinde:' + norm(partie()) + ':' + p.nom, false), orga = isOrga(p.nom);
-      if (v.qui === G.culprit) verdict = (dinde ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as démasqué le voleur ET retrouvé la dinde !` : `🕵️ Bravo ${p.nom}, tu avais démasqué le voleur !`) + (!dinde && !orga ? ' (Mais la dinde t\'a échappé…)' : '');
+      const mob = v.pourquoi === G.culprit;
+      if (v.qui === G.culprit) verdict = ((dinde || orga) && mob ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as trouvé qui, pourquoi${orga ? '' : ' et où'} !`
+        : `🕵️ Bravo ${p.nom}, tu avais démasqué le voleur !` + (!mob ? ' (Mais tu t\'es trompé·e de mobile…)' : '') + (!dinde && !orga ? ' (Et la dinde t\'a échappé…)' : ''));
       else verdict = (v.qui ? `Raté ! Tu avais accusé ${v.qui}… 😅` : 'Tu n\'avais pas voté… 🤷') + (dinde ? ' Mais au moins, tu as retrouvé la dinde ! 🦃' : '');
     }
     const s2 = screen(`<div id="pgr"></div><button class="back" id="back">← Retour à l'enquête</button>`, 'fit');

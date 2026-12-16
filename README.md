@@ -16,7 +16,7 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 
 ## 2. Comment se joue une partie (le fil rouge de la soirée : apéro, plat, dessert)
 
-**Le but :** retrouver la dinde (une vraie fausse dinde est cachée dans la maison !) et démasquer le voleur.
+**Le but :** pour gagner, trouver **qui** a volé la dinde, **pourquoi** (son mobile) et **où** elle est cachée (une vraie fausse dinde est cachée dans la maison !). Celui qui trouve les trois est **🏆 Grand détective**.
 
 1. **Au début** : chacun ouvre le lien, touche son prénom, puis tape le **code de partie** annoncé par l'organisateur
    (n'importe quel mot, par exemple `MARRON`). Tout le monde doit taper **exactement le même**.
