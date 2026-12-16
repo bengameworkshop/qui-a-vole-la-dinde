@@ -415,7 +415,7 @@ function tuto(next = hub) {
       😈 <b>Voleur :</b> fais accuser quelqu'un d'autre.<br><br>
       L'enquête est le <b>fil rouge de la soirée</b> : 🥂 apéro, 🍽️ plat, 🍰 dessert. À chaque étape, ${O} annonce un <b>mot magique</b> qui débloque la suite.</div>`,
     `<div class="card"><b>🔎 Enquêter</b><br>
-      📜 <b>Ta fiche :</b> ton alibi et ton secret.<br>
+      📜 <b>Ta fiche :</b> ton rôle et ton alibi.<br>
       🗣️ <b>Rumeurs :</b> des bruits qui courent… certains sont faux !<br>
       📹 <b>Caméra :</b> elle devient plus nette à chaque tour.<br>
       📓 <b>Calepin :</b> note qui tu soupçonnes.<br><br>
@@ -557,7 +557,7 @@ function fichePages(p, G) {
   const j = p, lieu = i => D.lieux[i];
   const mates = n => Object.keys(G.where).filter(x => x !== n && x !== G.culprit && G.where[x] === G.where[n]);
   const head = role => `<div class="persona">Tu es <b>${p.nom}</b>, ${j.titre}.</div>${role}`;
-  const regles = `<div class="sec"><b>📏 La règle :</b> les innocents disent la vérité sur leur alibi… sauf pour protéger leur secret. Le voleur, lui, a le droit de mentir.</div>
+  const regles = `<div class="sec"><b>📏 La règle :</b> les innocents disent la vérité sur leur alibi. Le voleur, lui, a le droit de mentir.</div>
     <div class="howto">🔎 <b>Comment enquêter :</b> chaque indice (objet vu par la caméra, bruit, trace, rumeur…) correspond à <b>une seule personne de la famille</b>. À toi de deviner laquelle !</div>`;
   if (p.nom === G.culprit) {
     const outils = [
@@ -587,8 +587,7 @@ function fichePages(p, G) {
   }
   return [
     head(`<div class="role good">😇 Tu es innocent·e</div>`) + `<div class="sec">${alibi}</div>`,
-    `<div class="sec"><b>🤐 Ton petit secret :</b> ${j.secret}</div>
-      <div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
+    `<div class="sec"><b>🎯 Ton but :</b> ${isOrga(p.nom) ? "démasquer le voleur ! (Tu as caché la dinde et les codes, donc pour toi, pas de chasse : rien que de l'enquête.)" : "<b>retrouver la dinde</b> (une vraie fausse dinde est cachée dans la maison !) et <b>démasquer le voleur</b>."}</div>`,
     regles];
 }
 function fiche() {

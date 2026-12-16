@@ -64,7 +64,7 @@ Il a caché la dinde et les codes : **il n'a pas accès aux pièces à convictio
 Il joue quand même (il peut être le voleur !) et cherche seulement **qui** est coupable, en soutirant les infos aux autres.
 
 ### Les règles à annoncer
-- Les innocents disent la vérité sur leur alibi… **sauf pour protéger leur petit secret**.
+- Les innocents disent la vérité sur leur alibi.
 - Le voleur a le droit de mentir.
 - 🤫 Quand tu trouves un code ou la dinde : **regarde discrètement**, ne montre à personne où c'est, remets tout en place,
   et tape le code à l'abri des regards.
@@ -111,7 +111,7 @@ Liens pratiques :
 - `rumeursCachette` : les rumeurs vraies et fausses sur la cachette de la dinde.
 - `organisateur` : celui qui cache tout et fait passer les tours.
 - `lieux` : où chacun se trouvait au moment du vol.
-- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit, son petit secret.
+- `joueurs` : présentation, ce que la caméra voit si c'est le voleur, la rumeur qui le trahit.
 - `absents` : les joueurs qui ne viennent pas cette année (Charles), gardés de côté. Pour en remettre un, déplace son bloc dans `joueurs`.
 - `bebe`, `escapade` : la fausse suspecte pour rire et ce que fait le faux suspect.
 
