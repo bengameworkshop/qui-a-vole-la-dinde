@@ -19,7 +19,7 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 **Le but :** pour gagner, trouver **qui** a volé la dinde, **pourquoi** (son mobile) et **où** elle est cachée (une vraie fausse dinde est cachée dans la maison !). Celui qui trouve les trois est **🏆 Grand détective**.
 
 1. **Au début** : chacun ouvre le lien, touche son prénom, puis tape le **code de partie** annoncé par l'organisateur
-   (n'importe quel mot, par exemple `MARRON`). Tout le monde doit taper **exactement le même**.
+   (n'importe quel mot, par exemple `RACLETTE`, mais pas `MARRON` qui est bloqué). Tout le monde doit taper **exactement le même**.
    C'est ce code qui tire au sort le voleur, les alibis, les rumeurs… Même l'organisateur ne sait pas qui est coupable !
 2. **Intro** : la découverte du vol, puis chacun lit sa **fiche secrète**, en gardant le doigt appuyé, à l'abri des regards 🤫.
 3. **3 étapes : 🥂 l'apéro, 🍽️ le plat, 🍰 le dessert.** La soirée reste normale, l'enquête tourne en fond : on enquête à table ou en s'éclipsant discrètement. C'est **l'organisateur (Benoit)** qui fait passer les étapes :

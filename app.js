@@ -15,6 +15,8 @@ const LS = {
 if (params.has('reset')) LS.clear();
 if (params.get('test') === '0') LS.set('test', false); else if (params.has('test')) LS.set('test', true);
 const TEST = LS.get('test', false);
+// MARRON était l'exemple affiché à l'écran : ceux qui l'ont tapé sont renvoyés à la saisie du vrai code
+if (!TEST && /^\s*marron\s*$/i.test(LS.get('partie', '') || '')) LS.set('partie', null);
 if (params.has('partie')) LS.set('partie', params.get('partie'));
 if (params.has('joueur')) { const j = (D.joueurs || []).find(x => norm(x.nom) === norm(params.get('joueur'))); if (j) LS.set('joueur', j.nom); }
 if (params.has('tour') && LS.get('partie', null)) LS.set('tour:' + norm(LS.get('partie')), Math.max(1, Math.min(3, +params.get('tour') || 1)));
@@ -314,8 +316,8 @@ function partieScreen() {
   setScene('maison');
   const s = screen(`
     <h1>🎲 Code<br>de la partie</h1>
-    <div class="hint">Le meneur annonce un mot à voix haute (par exemple <b>MARRON</b>). Tout le monde tape <b>exactement le même</b>.</div>
-    <div class="tag"><input id="code" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="MARRON" enterkeyhint="go"></div>
+    <div class="hint">${esc(D.organisateur || 'Le meneur')} annonce un mot à voix haute. Tout le monde tape <b>exactement le même</b>.</div>
+    <div class="tag"><input id="code" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="LE MOT" enterkeyhint="go"></div>
     <div class="err" id="err"></div>
     <button class="btn" id="ok">C'est parti ! 🔍</button>
     <button class="link" id="back">← Ce n'est pas moi (${esc(me().nom)})</button>`);
@@ -323,6 +325,7 @@ function partieScreen() {
   const go = () => {
     ac(); const v = norm(inp.value);
     if (v.length < 3) { s.querySelector('#err').textContent = 'Au moins 3 lettres 🙂'; sfx.nope(); return; }
+    if (v === 'MARRON' && !TEST) { s.querySelector('#err').textContent = `Ce n'est pas le bon mot : demande à ${D.organisateur || 'ton meneur'} 😉`; sfx.nope(); return; }
     LS.set('partie', v); sfx.win(); leave(start);
   };
   s.querySelector('#ok').onclick = go;
@@ -384,7 +387,7 @@ function hub() {
     <div class="who">Enquêteur·rice : ${esc(p.nom)} · partie ${esc(partie())}</div>
     <div class="menu grid">${tiles.join('')}</div>
     ${t < 3 ? `<button class="btn ghost" id="next">⏭ Passer au ${TOURS[t + 1]}</button>` : `<button class="btn" id="reveal">🎬 La grande révélation</button>`}
-    <div class="links"><button class="link" id="sw">👥 Changer de joueur</button><button class="link" id="rules">❓ Règles</button>${installBtn()}${TEST ? '<button class="link" id="test">🧪 Test</button>' : ''}</div>`, 'fit');
+    <div class="links"><button class="link" id="sw">👥 Joueur</button><button class="link" id="chcode">🔑 Code</button><button class="link" id="rules">❓ Règles</button>${installBtn()}${TEST ? '<button class="link" id="test">🧪 Test</button>' : ''}</div>`, 'fit');
   bindInstall(s);
   s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ac(); sfx.pop(); const f = { fiche, rumeurs, camera, codes, accuser, calepin, tableau }[b.dataset.go]; leave(() => f()); });
   const nx = s.querySelector('#next');
@@ -396,6 +399,7 @@ function hub() {
   const rv = s.querySelector('#reveal');
   if (rv) rv.onclick = () => confirmBox('Tout le monde a voté ? On révèle la vérité… ensemble !', () => leave(reveal));
   s.querySelector('#sw').onclick = () => { LS.set('joueur', null); leave(start); };
+  s.querySelector('#chcode').onclick = () => confirmBox(`Tu joues avec le code <b class="mot">${esc(partie())}</b>. Le changer ?`, () => { LS.set('partie', null); leave(start); });
   s.querySelector('#rules').onclick = () => { ac(); leave(() => tuto(hub)); };
   const tb = s.querySelector('#test'); if (tb) tb.onclick = () => leave(testPanel);
 }
