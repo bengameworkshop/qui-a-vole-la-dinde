@@ -54,8 +54,8 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 |---|---|---|---|
 | 🦃 La fausse dinde | dans le **sèche-linge** | `GLOUGLOU` | (aucune : les rumeurs, vraies et fausses, et la pièce n°1 orientent) |
 | Pièce n°1 | toilettes, dans la boîte à papier toilette | `FLOCON17` | « …la plus petite pièce de la maison. Fouille la réserve de rouleaux 🧻 » |
-| Pièce n°2 | dans le grainier, tiroir en haut à droite | `LUTIN42` | « Le meuble aux mille petits tiroirs, où l'on rangeait jadis les graines… celui tout en haut à droite 🌱 » |
-| Pièce n°3 | dans la pirogue, sous la bouteille de calva | `SAPIN08` | « …près de l'eau-de-vie de pomme… l'embarcation qui ne navigue jamais 🛶🍎 » |
+| Pièce n°2 | dans le grainier, à droite, tiroir « Laitue batavia blonde » | `LUTIN42` | « Le vieux meuble aux mille petits tiroirs… Côté droit, un tiroir au nom de salade… une blonde ! 🥬 » |
+| Pièce n°3 | dans la pirogue, sous la bouteille de pommeau de Normandie | `SAPIN08` | « …l'embarcation qui ne navigue jamais… une bouteille normande… ni cidre, ni calva ! 🛶🍎 » |
 
 Les codes sont volontairement impossibles à deviner : il faut vraiment trouver le papier.
 

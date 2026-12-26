@@ -14,11 +14,11 @@ window.DINDE = {
       indice: "La voisine est formelle : pendant le vol, quelqu'un s'est enfermé très longtemps dans la plus petite pièce de la maison… et a farfouillé dans la réserve de rouleaux 🧻",
       ou: "Toilettes, dans la boîte à papier toilette" },
     { code: "LUTIN42",  nom: "Un torchon taché de sauce",     tour: 2,
-      indice: "Le livreur de bûches jure avoir vu une silhouette ouvrir le vieux meuble aux mille petits tiroirs, celui où l'on rangeait jadis les graines… le tiroir tout en haut à droite 🌱",
-      ou: "Dans le grainier, tiroir en haut à droite" },
-    { code: "SAPIN08",  nom: "Une étiquette collante de calva", tour: 2,
-      indice: "Un mot anonyme glissé sous ta serviette : « J'ai vu quelqu'un rôder près de l'embarcation qui ne navigue jamais, la main sur l'eau-de-vie de pomme… Soulève donc la bouteille 🛶🍎 »",
-      ou: "Dans la pirogue, sous la bouteille de calva" },
+      indice: "Le livreur de bûches jure avoir vu une silhouette ouvrir le vieux meuble aux mille petits tiroirs, celui où l'on rangeait jadis les graines. Côté droit, un tiroir au nom de salade… une blonde ! 🥬",
+      ou: "Dans le grainier, à droite, tiroir « Laitue batavia blonde »" },
+    { code: "SAPIN08",  nom: "Une étiquette collante de pommeau", tour: 2,
+      indice: "Un mot anonyme glissé sous ta serviette : « J'ai vu quelqu'un rôder près de l'embarcation qui ne navigue jamais, la main sur une bouteille normande… ni cidre, ni calva ! Soulève-la donc 🛶🍎 »",
+      ou: "Dans la pirogue, sous la bouteille de pommeau de Normandie" },
   ],
 
   // LA DINDE (une vraie fausse dinde cachée dans la maison !)
