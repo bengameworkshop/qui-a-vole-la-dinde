@@ -229,9 +229,7 @@ function setup(partie) {
         { txt: D.joueurs.find(j => j.nom === leurre).trace, to: pick(2, [culprit, leurre]), ex: [culprit, leurre], fausse: true },
         { txt: `Il paraît que ${faux} a disparu un bon moment au moment du vol… Très louche !`, to: pick(3, [faux]), ex: [faux] },
         { txt: RC.vraies[1], to: pick(2, [culprit]), ex: [culprit] },
-        { txt: RC.fausses[1], to: pick(2) },
-        // le mobile du voleur, en version vague : on sait seulement de quelle « famille » de mobile il s'agit (2 ou 3 suspects)
-        { txt: (D.famillesMobile && C.famille) ? '🧩 ' + D.famillesMobile[C.famille] : '', to: pick(2, [culprit]), ex: [culprit] }],
+        { txt: RC.fausses[1], to: pick(2) }],
     3: [{ txt: `${cap(D.bebe)} avait bien de la sauce sur les joues… mais c'était de la compote de pommes !`, to: pick(3) },
         { txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${moitie(C.cam.voit, R)}.`, to: pick(2, [culprit]), ex: [culprit] },
         { txt: RC.vraies[2], to: pick(2, [culprit]), ex: [culprit] },
@@ -250,12 +248,13 @@ function setup(partie) {
       for (const { r } of cands) { if (have >= need) break; r.to.push(n); have++; }
     });
   });
-  /* Les mobiles circulent : à chaque tour, chacun entend parler du mobile d'une autre personne (jamais le sien, jamais deux fois le même).
-     Tout le monde a un mobile : ce n'est pas un indice, juste de quoi se soupçonner à table. Tirage à part pour ne rien changer au reste. */
-  const ordre = shuffle(P.slice().sort(), rng(hashStr('mobiles|' + norm(partie))));
+  /* Les alibis circulent : à chaque étape, chacun apprend l'alibi d'une autre personne (jamais le sien, jamais deux fois le même).
+     À recouper ! Seule exception : la personne qui était seule n'apprend pas ainsi l'alibi du voleur, ce serait trop facile. */
+  const ordre = shuffle(P.slice().sort(), rng(hashStr('alibis|' + norm(partie))));
   [1, 2, 3].forEach(k => ordre.forEach((n, i) => {
-    const sujet = D.joueurs.find(j => j.nom === ordre[(i + k) % ordre.length]);
-    if (sujet && sujet.mobileRumeur) rumors[k].push({ txt: '🧩 ' + sujet.mobileRumeur, to: [n], mobile: true });
+    const x = ordre[(i + k) % ordre.length];
+    if (n === lone && x === culprit) return;
+    rumors[k].push({ txt: `🕰️ ${x} jure avoir passé l'après-midi ${D.lieux[where[x]]}.`, to: [n], alibi: x });
   }));
   const duo = shuffle([culprit, lone], R);   // bonus des 3 pièces : il reste ces deux-là
   /* La vidéo a été piratée : la moitié des téléphones montrent la vraie image (le voleur),
@@ -275,11 +274,10 @@ function rumeurEcoutee(G, moi, cible, k, deja = []) {
   }
   const su = new Set(deja);
   [1, 2, 3].filter(q => q <= k).forEach(q => G.rumors[q].forEach(r => { if (r.to.includes(moi)) su.add(r.txt); }));
-  const surMoi = (D.joueurs.find(j => j.nom === moi) || {}).mobileRumeur;
   const R = rng(hashStr(['ecoute', norm(partie()), moi, cible, k].join('|')));
   for (let q = k; q >= 1; q--) {
-    const L = G.rumors[q].filter(r => r.to.includes(cible) && !su.has(r.txt) && r.txt !== '🧩 ' + surMoi);
-    const choix = L.some(r => !r.mobile) ? L.filter(r => !r.mobile) : L;   // les indices d'abord, les mobiles sinon
+    const L = G.rumors[q].filter(r => r.to.includes(cible) && !su.has(r.txt) && r.alibi !== moi && !(moi === G.lone && r.alibi === G.culprit));
+    const choix = L.some(r => !r.alibi) ? L.filter(r => !r.alibi) : L;   // les indices d'abord, les alibis sinon
     if (choix.length) return choix[Math.floor(R() * choix.length)].txt;
   }
   return null;
@@ -289,7 +287,7 @@ function rumeurEcoutee(G, moi, cible, k, deja = []) {
    Une seule est fausse, et ce n'est jamais le même sujet d'une lettre à l'autre. Tirage à part : le reste de la partie ne change pas. */
 function lettres(G) {
   const R = rng(hashStr('corbeau|' + norm(partie()))), K = D.corbeau || {};
-  const S = D.joueurs.map(j => j.nom).filter(n => !isOrga(n)), C = D.joueurs.find(j => j.nom === G.culprit), F = D.joueurs.find(j => j.nom === G.faux);
+  const S = D.joueurs.map(j => j.nom).filter(n => !isOrga(n));
   const lettre = [];
   'AEILOSU'.split('').forEach(l => {
     lettre.push({ l, txt: `Le prénom du voleur contient la lettre « ${l} ».`, ok: n => norm(n).includes(l) });
@@ -304,9 +302,9 @@ function lettres(G) {
   const coulisses = (k, vrai) => {
     if (k === 1) return vrai ? K.alibiVrai : K.alibiFaux;
     if (k === 2) {
-      const fam = Object.keys(K.famillesNon), autres = fam.filter(f => f !== C.famille);
-      const L = vrai ? (autres.some(f => f !== F.famille) ? autres.filter(f => f !== F.famille) : autres) : [C.famille];
-      return K.famillesNon[L[Math.floor(R() * L.length)]];
+      const lv = G.where[G.culprit], lf = G.where[G.faux], tous = D.lieux.map((_, i) => i);   // le lieu que le voleur donne comme alibi
+      const L = vrai ? tous.filter(i => i !== lv && i !== lf) : [lv];
+      return `L'alibi du voleur n'est pas «\u00a0${D.lieux[L[Math.floor(R() * L.length)]].replace(/[«»]\s?|\s?»/g, '')} ».`;
     }
     const inn = shuffle(S.filter(n => ![G.culprit, G.faux].includes(n)), R);
     const trio = shuffle(vrai ? [G.culprit, G.faux, inn[0]] : [G.faux, inn[0], inn[1]], R);
@@ -491,11 +489,11 @@ function tuto(next = hub) {
   const O = esc(D.organisateur || "l'organisateur");
   pager(s.querySelector('#pgr'), [
     `<div class="card"><b>🎯 Le but</b><br>La dinde a disparu, et le voleur est parmi vous !<br><br>
-      😇 <b>Innocent·e :</b> pour gagner, trouve <b>qui</b> a volé la dinde, <b>pourquoi</b> (son mobile) et <b>où</b> elle est cachée (une vraie fausse dinde t'attend dans la maison).<br>
+      😇 <b>Innocent·e :</b> pour gagner, trouve <b>qui</b> a volé la dinde et <b>où</b> elle est cachée (une vraie fausse dinde t'attend dans la maison).<br>
       😈 <b>Voleur :</b> fais accuser quelqu'un d'autre.<br><br>
       L'enquête est le <b>fil rouge de la soirée</b> : 🥂 apéro, 🍽️ plat, 🍰 dessert. À chaque étape, ${O} annonce un <b>mot magique</b> qui débloque la suite.</div>`,
     `<div class="card"><b>🔎 Enquêter</b><br>
-      📜 <b>Ta fiche :</b> ton rôle, ton alibi et ton mobile.<br>
+      📜 <b>Ta fiche :</b> ton rôle et ton alibi.<br>
       🗣️ <b>Rumeurs :</b> des bruits qui courent… certains sont faux !<br>
       📹 <b>Caméra :</b> elle devient plus nette à chaque tour.<br>
       📓 <b>Calepin :</b> note qui tu soupçonnes.<br><br>
@@ -503,7 +501,7 @@ function tuto(next = hub) {
     `<div class="card"><b>🎧 L'écoute</b><br>À chaque étape, espionne <b>un joueur</b> : tu découvres une de ses rumeurs. Le voleur en a de fausses !<br><br>
       <b>✉️ Le corbeau</b><br>À chaque étape, ${O} lit une lettre anonyme : trois phrases, <b>un seul mensonge</b>.<br><br>
       <b>📩 Les témoins</b><br>Leur récit mène à un <b>code caché</b> dans la maison. Trouve-le, remets-le en place, tape-le ici.</div>`,
-    `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone, puis annonce <b>à voix haute</b> qui et <b>pourquoi</b> (le mobile) : ${O} note.<br><br>
+    `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone, puis annonce son vote <b>à voix haute</b> : ${O} note.<br><br>
       🎬 À la fin du repas, tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
       😈 Le voleur gagne si la majorité se trompe !</div>
       <button class="btn" id="ok">J'ai compris ! 🔍</button>`],
@@ -561,8 +559,8 @@ function tableau() {
         `<button class="clue check ${C[code] ? 'sel' : ''}" data-c="${esc(code)}"><i>${C[code] ? '☑' : '☐'}</i> <b>${esc(code)}</b><br>${esc(ou)}</button>`).join('')}</div>`; };
   const pageVote = () => { if (t < 3) return `<div class="clue locked">🔒 Les votes se notent à la fin du repas.</div>`;
     const U = LS.get(P, {});
-    return `<div class="small">1. Chacun annonce à voix haute <b>qui</b> il accuse et <b>pourquoi</b> : touche son nom pour noter.<br>2. Après la révélation, coche 🧩 (bon mobile) et 🦃 (dinde retrouvée), puis affiche le podium.</div>
-      <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.mob ? ' 🧩' : ''}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
+    return `<div class="small">1. Chacun annonce à voix haute <b>qui</b> il accuse : touche son nom pour noter.<br>2. Après la révélation, coche 🦃 pour ceux qui ont retrouvé la dinde, puis affiche le podium.</div>
+      <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
       <button class="btn" id="pod">🏆 Afficher le podium</button>`; };
   const PG = pager(s.querySelector('#pgr'), [pageTour, pageCorbeau, pageCache, pageVote], { tabs: ['📣 Dire', '✉️ Lettre', '📦 Caches', '🗳️ Votes'], swipe: false, start: LS.get('vuCorb:' + norm(partie()), 0) < t ? (t === 1 ? 0 : 1) : t === 3 ? 3 : 0, onShow: (k, pg) => {
     if (k === 1) { LS.set('vuCorb:' + norm(partie()), t);
@@ -577,18 +575,16 @@ function tableau() {
   bindBack(s);
 }
 function noteVote(nom, done) {
-  const P = 'urne:' + norm(partie()), U = LS.get(P, {}), v = U[nom] || {}; let qui = v.qui, dinde = !!v.dinde, mob = !!v.mob;
+  const P = 'urne:' + norm(partie()), U = LS.get(P, {}), v = U[nom] || {}; let qui = v.qui, dinde = !!v.dinde;
   const o = document.createElement('div'); o.className = 'modal';
   o.innerHTML = `<div class="card"><div class="newtitle">${esc(nom)} accuse…</div>
     <div class="pick">${D.joueurs.filter(j => j.nom !== nom).map(j => `<button class="btn ghost ${qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
-    <div class="seg"><button class="link check ${mob ? 'sel' : ''}" id="mb">${mob ? '☑' : '☐'} 🧩 Bon mobile</button>
-    <button class="link check ${dinde ? 'sel' : ''}" id="dd">${dinde ? '☑' : '☐'} 🦃 A retrouvé la dinde</button></div>
+    <div class="seg">    <button class="link check ${dinde ? 'sel' : ''}" id="dd">${dinde ? '☑' : '☐'} 🦃 A retrouvé la dinde</button></div>
     <div class="col"><button class="btn" id="y">Noter</button><button class="link" id="n">Annuler</button></div></div>`;
   document.body.appendChild(o); onCleanup(() => o.remove());
   o.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qui = b.dataset.q; o.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.04, 'triangle', 0.08); });
   const dd = o.querySelector('#dd'); dd.onclick = () => { dinde = !dinde; dd.classList.toggle('sel', dinde); dd.textContent = (dinde ? '☑' : '☐') + ' 🦃 A retrouvé la dinde'; };
-  const mb = o.querySelector('#mb'); mb.onclick = () => { mob = !mob; mb.classList.toggle('sel', mob); mb.textContent = (mob ? '☑' : '☐') + ' 🧩 Bon mobile'; };
-  o.querySelector('#y').onclick = () => { U[nom] = { qui, dinde, mob }; LS.set(P, U); o.remove(); sfx.pop(); done(); };
+  o.querySelector('#y').onclick = () => { U[nom] = { qui, dinde }; LS.set(P, U); o.remove(); sfx.pop(); done(); };
   o.querySelector('#n').onclick = () => o.remove();
 }
 
@@ -598,8 +594,8 @@ function podium() {
   const G = setup(partie()), U = LS.get('urne:' + norm(partie()), {}), V = G.culprit;
   const votants = Object.keys(U).filter(n => n !== V && U[n].qui);
   const compte = {}; Object.values(U).forEach(v => { if (v.qui) compte[v.qui] = (compte[v.qui] || 0) + 1; });
-  const justes = votants.filter(n => U[n].qui === V), grands = justes.filter(n => U[n].dinde && U[n].mob), fins = justes.filter(n => !(U[n].dinde && U[n].mob));
-  const dindes = Object.keys(U).filter(n => U[n].dinde), mobs = Object.keys(U).filter(n => n !== V && U[n].mob && U[n].qui === V);
+  const justes = votants.filter(n => U[n].qui === V), grands = justes.filter(n => U[n].dinde || isOrga(n)), fins = justes.filter(n => !grands.includes(n));   // l'organisateur a caché la dinde : le voleur lui suffit
+  const dindes = Object.keys(U).filter(n => U[n].dinde);
   const max = Math.max(1, ...Object.values(compte));
   const tort = Object.entries(compte).filter(([n]) => n !== V).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const gagne = justes.length * 2 <= votants.length;
@@ -610,10 +606,9 @@ function podium() {
     `<div class="place">🏆 Le podium</div>
      <div class="card verdict">${gagne ? `😈 <b>${esc(V)}</b> s'en sort ! Seulement ${justes.length} voix sur ${votants.length} : le voleur gagne !` : `🚔 <b>${esc(V)}</b> est démasqué·e par ${justes.length} voix sur ${votants.length} !`}</div>
      <div class="clues">
-       <div class="clue">🏆 <b>Grand${grands.length > 1 ? 's' : ''} détective${grands.length > 1 ? 's' : ''}</b> (qui + pourquoi + la dinde) : ${grands.length ? list(grands) : 'personne…'}</div>
-       <div class="clue">🕵️ <b>Fins limiers</b> (voleur démasqué) : ${fins.length ? list(fins) : 'personne…'}</div>
+       <div class="clue">🏆 <b>Grand${grands.length > 1 ? 's' : ''} détective${grands.length > 1 ? 's' : ''}</b> (voleur + dinde) : ${grands.length ? list(grands) : 'personne…'}</div>
+       <div class="clue">🕵️ <b>Fins limiers</b> (voleur seulement) : ${fins.length ? list(fins) : 'personne…'}</div>
        <div class="clue">🦃 <b>Dinde retrouvée par</b> : ${dindes.length ? list(dindes) : 'personne !'}</div>
-       <div class="clue">🧩 <b>Mobile trouvé par</b> : ${mobs.length ? list(mobs) : 'personne !'}</div>
        ${tort ? `<div class="clue">🎭 <b>Le plus soupçonné à tort</b> : ${esc(tort[0])} (${tort[1]} voix)</div>` : ''}
      </div>`], { start: 0 });
   setTimeout(() => { sfx.win(); confetti(100); }, 400);
@@ -661,8 +656,8 @@ function fichePages(p, G) {
     const boite = (a, b) => `<div class="sec tools"><b>🎭 Ta boîte à outils de voleur (${a / 2 + 1}/3)</b><ul>${outils.slice(a, b).map(x => `<li>${x}</li>`).join('')}</ul></div>`;
     return [
       head(`<div class="role bad">🦃 C'EST TOI LE VOLEUR !</div>`) + `<div class="sec">Cet après-midi, tu as filé en douce à la cuisine et tu as caché la dinde <b>${D.dinde.ou}</b>.</div>
-        <div class="sec">Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute !</div>`,
-      `${j.mobile ? `<div class="sec"><b>🧩 Ton vrai mobile :</b> ${j.mobile}</div>` : ''}<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
+        <div class="sec">Ton alibi officiel : « J'étais <b>${lieu(G.where[G.lone])}</b>, avec <b>${G.lone}</b>. »<br>Problème : ${G.lone} pourrait bien dire le contraire… À toi de semer le doute ! Cet alibi circule dans les rumeurs, donc n'en change pas.</div>`,
+      `<div class="sec"><b>🎯 Ton but :</b> fais accuser quelqu'un d'autre. ${G.faux}, par exemple, a l'air de cacher quelque chose… Profites-en !</div>
         <div class="sec"><b>⚠️ Attention :</b> une caméra surveille le Bois Rouelle… et elle pourrait te reconnaître à : <b>${j.cam.voit}</b>.</div>`,
       boite(0, 2), boite(2, 4), boite(4, 6), regles];
   }
@@ -678,7 +673,7 @@ function fichePages(p, G) {
   }
   return [
     head(`<div class="role good">😇 Tu es innocent·e</div>`) + `<div class="sec">${alibi}</div>`,
-    `${j.mobile ? `<div class="sec"><b>🧩 Ton mobile :</b> ${j.mobile}<br><i>Tu n'as rien volé… mais avoue que l'idée t'a traversé l'esprit ! Chacun a le sien, et à table, ça peut te rendre suspect·e.</i></div>` : ''}<div class="sec"><b>🎯 Pour gagner, trouve :</b><br>🕵️ <b>qui</b> a volé la dinde,<br>🧩 <b>pourquoi</b> (son mobile),<br>${isOrga(p.nom) ? "🦃 et toi, pas besoin du <b>où</b> : c'est toi qui as caché la dinde !" : "🦃 <b>où</b> elle est cachée : une vraie fausse dinde t'attend quelque part dans la maison !"}</div>`,
+    `<div class="sec"><b>🎯 Pour gagner, trouve :</b><br>🕵️ <b>qui</b> a volé la dinde,<br>${isOrga(p.nom) ? "🦃 et toi, pas besoin du <b>où</b> : c'est toi qui as caché la dinde !" : "🦃 <b>où</b> elle est cachée : une vraie fausse dinde t'attend quelque part dans la maison !"}</div>`,
     regles];
 }
 function fiche() {
@@ -735,9 +730,7 @@ function rumeurs() {
 /* Les fausses rumeurs que le voleur peut montrer comme « preuves » : elles accusent le faux suspect */
 function fakeRumors(G) {
   const F = D.joueurs.find(j => j.nom === G.faux);
-  const C = D.joueurs.find(j => j.nom === G.culprit);
-  const fm = (D.famillesMobile && F.famille && F.famille !== C.famille) ? [{ k: 2, txt: '🧩 ' + D.famillesMobile[F.famille] }] : [];
-  return [{ k: 2, txt: F.trace }, ...fm, { k: 3, txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${F.cam.voit.split(' et ')[0]}.` }];
+  return [{ k: 2, txt: F.trace }, { k: 3, txt: `Quelqu'un est formel : sur la silhouette du voleur, on distinguait ${F.cam.voit.split(' et ')[0]}.` }];
 }
 
 /* --- Caméra de surveillance ---
@@ -965,25 +958,16 @@ function codes() {
 function accuser() {
   setScene('coucher2');
   const p = me(), key = 'vote:' + norm(partie()) + ':' + p.nom, v = LS.get(key, {});
-  const mobiles = D.joueurs.filter(j => j.mobileCourt).map(j => ({ nom: j.nom, txt: j.mobileCourt }))
-    .sort((a, b) => a.txt.localeCompare(b.txt));   // pas dans l'ordre des joueurs, pour ne rien souffler
-  const s = screen(`<h1>⚖️ J'accuse !</h1><div id="pgr"></div>
-    <div class="card recap" id="recap"></div>
+  const s = screen(`<h1>⚖️ J'accuse !</h1>
+    <div class="hint">Qui a volé la dinde ?</div>
+    <div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${v.qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>
+    <div class="err" id="err"></div>
     <button class="btn" id="ok">Enregistrer mon vote 🔒</button>${backBtn}`, 'fit');
-  let qui = v.qui, pourquoi = v.pourquoi;
-  const recap = () => { s.querySelector('#recap').innerHTML = `« C'est <b>${esc(qui || '…')}</b>, pour ${pourquoi ? '<b>' + esc(mobiles.find(m => m.nom === pourquoi).txt.toLowerCase()) + '</b>' : '…'} ! »`; };
-  const P = pager(s.querySelector('#pgr'), [
-    () => `<div class="pick">${D.joueurs.filter(j => j.nom !== p.nom).map(j => `<button class="btn ghost ${qui === j.nom ? 'sel' : ''}" data-q="${esc(j.nom)}">${esc(j.nom)}</button>`).join('')}</div>`,
-    () => `<div class="mobs">${mobiles.map(m => `<button class="btn ghost ${pourquoi === m.nom ? 'sel' : ''}" data-m="${esc(m.nom)}">${esc(m.txt)}</button>`).join('')}</div>`],
-    { tabs: ['1. Qui ?', '2. Pourquoi ?'], swipe: false, onShow: (k, pg) => {
-      pg.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; tone(600, 0.05, 'triangle', 0.1); recap(); setTimeout(() => P.show(1), 200); });
-      pg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { ac(); pourquoi = b.dataset.m; pg.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); tone(600, 0.05, 'triangle', 0.1); recap(); });
-    } });
-  recap();
+  let qui = v.qui;
+  s.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { ac(); qui = b.dataset.q; s.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('sel', x === b)); s.querySelector('#err').textContent = ''; tone(600, 0.05, 'triangle', 0.1); });
   s.querySelector('#ok').onclick = () => {
-    if (!qui) { sfx.nope(); P.show(0); return; }
-    if (!pourquoi) { sfx.nope(); P.show(1); return; }
-    LS.set(key, { qui, pourquoi }); sfx.win(); leave(hub);
+    if (!qui) { s.querySelector('#err').textContent = 'Choisis quelqu\'un !'; sfx.nope(); return; }
+    LS.set(key, { qui }); sfx.win(); leave(hub);
   };
   bindBack(s);
 }
@@ -1000,16 +984,16 @@ function reveal() {
     if (p.nom === G.culprit) verdict = 'Alors, as-tu réussi à brouiller les pistes ? 😈';
     else {
       const dinde = LS.get('dinde:' + norm(partie()) + ':' + p.nom, false), orga = isOrga(p.nom);
-      const mob = v.pourquoi === G.culprit;
-      if (v.qui === G.culprit) verdict = ((dinde || orga) && mob ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as trouvé qui, pourquoi${orga ? '' : ' et où'} !`
-        : `🕵️ Bravo ${p.nom}, tu avais démasqué le voleur !` + (!mob ? ' (Mais tu t\'es trompé·e de mobile…)' : '') + (!dinde && !orga ? ' (Et la dinde t\'a échappé…)' : ''));
+      if (v.qui === G.culprit) verdict = orga ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as démasqué le voleur !`
+        : dinde ? `🏆 GRAND DÉTECTIVE ! ${p.nom}, tu as démasqué le voleur et retrouvé la dinde !`
+        : `🕵️ Bravo ${p.nom}, tu avais démasqué le voleur ! (Mais la dinde t'a échappé…)`;
       else verdict = (v.qui ? `Raté ! Tu avais accusé ${v.qui}… 😅` : 'Tu n\'avais pas voté… 🤷') + (dinde ? ' Mais au moins, tu as retrouvé la dinde ! 🦃' : '');
     }
     const s2 = screen(`<div id="pgr"></div><button class="back" id="back">← Retour à l'enquête</button>`, 'fit');
     pager(s2.querySelector('#pgr'), [
       `<div class="place">La vérité éclate !</div>
        <div class="culprit">🦃 ${esc(G.culprit)} ! 🦃</div>
-       <div class="hint">${esc(C.titre)}${C.mobileRumeur ? `<span class="small">🧩 Le mobile : ${esc(C.mobileRumeur)}</span>` : ''}</div>
+       <div class="hint">${esc(C.titre)}</div>
        <div class="card verdict">${verdict}</div>`,
       `<div class="place">Comment ${esc(G.culprit)} s'est trahi·e</div>
        <div class="clues">
