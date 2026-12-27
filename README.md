@@ -47,7 +47,8 @@ Un après-midi de fêtes, la dinde aux marrons a disparu de la cuisine… Le vol
 - **Quoi de neuf ?** : au plat et au dessert, une fenêtre résume ce qui a changé.
 - **Aa** (en haut à droite) : texte plus gros.
 - **🎩 Tableau de bord** (Benoit seulement) : quoi annoncer à chaque étape (avec le mot magique), liste des cachettes à cocher, votes et podium.
-- **🤝 Règle d'or** : une rumeur ne se montre **qu'en échange d'une autre**.
+- **🎧 L'écoute** : à chaque étape, chacun choisit en secret un joueur à espionner et découvre une de ses rumeurs. Au plat et au dessert, celui qui espionne le voleur tombe sur une fausse rumeur.
+- **✉️ Le corbeau** : à chaque étape, Benoit lit une lettre à voix haute (Tableau de bord, onglet ✉️). Trois phrases, un seul mensonge, dévoilé à la révélation. Chacun peut relire les lettres depuis son calepin. Les phrases sont dans `config.js` (`corbeau`).
 
 ### Ce qu'il faut préparer
 | Quoi | Où | Écrit dessus | Énigme dans l'appli |

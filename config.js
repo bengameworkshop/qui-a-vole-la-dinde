@@ -40,6 +40,29 @@ window.DINDE = {
     ],
   },
 
+  // Les lettres du corbeau : une par étape, avec trois phrases dont une seule est fausse.
+  // L'appli choisit la version vraie ou fausse. Une phrase par étape (apéro, plat, dessert) pour la dinde.
+  corbeau: {
+    dindeVrai: [
+      "La dinde n'a jamais quitté la maison.",
+      "Pour voir la dinde, il faut ouvrir une porte.",
+      "Là où se cache la dinde, il fait souvent très chaud.",
+    ],
+    dindeFaux: [
+      "La dinde a quitté la maison depuis longtemps.",
+      "La dinde a pris l'escalier : elle se repose à l'étage.",
+      "La dinde a pris un bain : elle est cachée tout près de la baignoire.",
+    ],
+    alibiVrai: "Un innocent vous ment sur ce qu'il faisait cet après-midi.",
+    alibiFaux: "À part le voleur, tout le monde dit la vérité sur son alibi.",
+    // au plat : une famille de mobiles à écarter (mêmes noms que famillesMobile)
+    famillesNon: {
+      star: "Le voleur n'a jamais rêvé de faire de la dinde une star.",
+      menu: "Le voleur n'avait rien contre la dinde au menu.",
+      garder: "Le voleur n'avait aucune envie de garder la dinde pour lui.",
+    },
+  },
+
   // L'organisateur : il a caché les codes et la dinde, il ne peut donc pas les utiliser dans l'appli.
   // C'est lui qui fait passer les tours en annonçant les « mots magiques ».
   organisateur: "Benoit",

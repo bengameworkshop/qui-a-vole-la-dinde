@@ -264,6 +264,70 @@ function setup(partie) {
   const truquee = autres.slice(0, Math.floor((autres.length + 1) / 2));   // autant de téléphones avec la vraie et la fausse vidéo
   return { culprit, faux, lone, where, groups, cleared, rumors, leurre, duo, truquee };
 }
+/* --- La mise sur écoute ---
+   À chaque étape, chacun choisit UN joueur et découvre une de ses rumeurs. Rien ne circule entre les téléphones :
+   comme tous connaissent la même partie, chacun peut calculer ce que l'autre a entendu.
+   Chez le voleur, au plat et au dessert, on tombe sur une fausse rumeur (sauf le faux suspect : il se reconnaîtrait). */
+const ecouteKey = () => 'ecoute:' + norm(partie()) + ':' + me().nom;
+function rumeurEcoutee(G, moi, cible, k, deja = []) {
+  if (cible === G.culprit && moi !== G.faux && k > 1) {
+    const f = fakeRumors(G).find(r => r.k === k && !deja.includes(r.txt)); if (f) return f.txt;
+  }
+  const su = new Set(deja);
+  [1, 2, 3].filter(q => q <= k).forEach(q => G.rumors[q].forEach(r => { if (r.to.includes(moi)) su.add(r.txt); }));
+  const surMoi = (D.joueurs.find(j => j.nom === moi) || {}).mobileRumeur;
+  const R = rng(hashStr(['ecoute', norm(partie()), moi, cible, k].join('|')));
+  for (let q = k; q >= 1; q--) {
+    const L = G.rumors[q].filter(r => r.to.includes(cible) && !su.has(r.txt) && r.txt !== '🧩 ' + surMoi);
+    const choix = L.some(r => !r.mobile) ? L.filter(r => !r.mobile) : L;   // les indices d'abord, les mobiles sinon
+    if (choix.length) return choix[Math.floor(R() * choix.length)].txt;
+  }
+  return null;
+}
+/* --- Les lettres du corbeau ---
+   Une par étape, lue à voix haute par l'organisateur : une phrase sur le voleur, une sur la dinde, une sur les coulisses.
+   Une seule est fausse, et ce n'est jamais le même sujet d'une lettre à l'autre. Tirage à part : le reste de la partie ne change pas. */
+function lettres(G) {
+  const R = rng(hashStr('corbeau|' + norm(partie()))), K = D.corbeau || {};
+  const S = D.joueurs.map(j => j.nom).filter(n => !isOrga(n)), C = D.joueurs.find(j => j.nom === G.culprit), F = D.joueurs.find(j => j.nom === G.faux);
+  const lettre = [];
+  'AEILOSU'.split('').forEach(l => {
+    lettre.push({ l, txt: `Le prénom du voleur contient la lettre « ${l} ».`, ok: n => norm(n).includes(l) });
+    lettre.push({ l, txt: `Le prénom du voleur ne contient pas la lettre « ${l} ».`, ok: n => !norm(n).includes(l) });
+  });
+  const vus = [];
+  const surVoleur = vrai => {
+    const bon = lettre.filter(x => !vus.includes(x.l) && x.ok(G.culprit) === vrai);
+    const large = bon.filter(x => { const n = S.filter(x.ok).length; return n >= 3 && n <= 5; });   // jamais trop précis
+    const L = large.length ? large : bon, c = L[Math.floor(R() * L.length)]; vus.push(c.l); return c.txt;
+  };
+  const coulisses = (k, vrai) => {
+    if (k === 1) return vrai ? K.alibiVrai : K.alibiFaux;
+    if (k === 2) {
+      const fam = Object.keys(K.famillesNon), autres = fam.filter(f => f !== C.famille);
+      const L = vrai ? (autres.some(f => f !== F.famille) ? autres.filter(f => f !== F.famille) : autres) : [C.famille];
+      return K.famillesNon[L[Math.floor(R() * L.length)]];
+    }
+    const inn = shuffle(S.filter(n => ![G.culprit, G.faux].includes(n)), R);
+    const trio = shuffle(vrai ? [G.culprit, G.faux, inn[0]] : [G.faux, inn[0], inn[1]], R);
+    return `Le voleur est l'une de ces trois personnes : ${trio[0]}, ${trio[1]} ou ${trio[2]}.`;
+  };
+  const menteur = shuffle([0, 1, 2], R);
+  return [1, 2, 3].map(k => {
+    const m = menteur[k - 1];
+    const ph = [{ txt: surVoleur(m !== 0), faux: m === 0 }, { txt: (m !== 1 ? K.dindeVrai : K.dindeFaux)[k - 1], faux: m === 1 }, { txt: coulisses(k, m !== 2), faux: m === 2 }];
+    return { k, phrases: shuffle(ph, R) };
+  });
+}
+const lettreHTML = L => `<div class="lettre"><div class="newtitle">✉️ ${TNOM[L.k]}</div><ol>${L.phrases.map(p => `<li>${esc(p.txt)}</li>`).join('')}</ol>
+  <p>Une seule de ces phrases est un mensonge…</p><p class="sign">Le corbeau 🐦‍⬛</p></div>`;
+function relireCorbeau(max) {
+  const L = lettres(setup(partie())).filter(l => l.k <= max);
+  infoBox('<div id="lp"></div>');
+  const h = [...document.querySelectorAll('.modal #lp')].pop();
+  if (L.length === 1) h.innerHTML = lettreHTML(L[0]);
+  else pager(h, L.map(lettreHTML), { tabs: L.map(l => TNOM[l.k]), start: L.length - 1, swipe: false });
+}
 function moitie(voit, R) {   // un seul des deux signes distinctifs
   const parts = voit.split(' et ');
   return parts.length < 2 ? voit : parts[Math.floor(R() * parts.length)];
@@ -371,13 +435,14 @@ function hub() {
   const myRumors = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
   const nFound = found(p.nom).length;
   const nRum = LS.get('vuRum:' + norm(partie()) + ':' + p.nom, 0) < t;
+  const nEc = [1, 2, 3].some(k => k <= t && !LS.get(ecouteKey(), {})[k]);
   const nEnig = !orga && t > LS.get('vuEnig:' + norm(partie()) + ':' + p.nom, 0);
   const nCal = Object.values(LS.get('cal:' + norm(partie()) + ':' + p.nom, {})).filter(d => d.e).length;
   const tiles = [
     `<button class="tile" data-go="fiche"><span>📜</span><b>Ma fiche</b><small>À lire discrètement</small></button>`,
-    `<button class="tile ${nRum ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${nRum ? '🆕 Nouvelle rumeur !' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>`,
+    `<button class="tile ${nRum ? 'new' : ''}" data-go="rumeurs"><span>🗣️</span><b>Rumeurs</b><small>${nRum ? '🆕 Nouvelle rumeur !' : nEc ? '🎧 Écoute à faire' : (myRumors.length + (p.nom === G.culprit && t > 1 ? t - 1 : 0)) + ' reçue(s)'}</small></button>`,
     `<button class="tile" data-go="camera"><span>📹</span><b>Caméra</b><small>${t === 3 ? (LS.get('camok:' + norm(partie()) + ':' + p.nom, false) ? 'Image nette ✓' : 'Signal à régler 📡') : t === 2 ? 'Image pixelisée' : 'Image très floue'}</small></button>`,
-    orga ? `<button class="tile gold" data-go="tableau"><span>🎩</span><b>Tableau de bord</b><small>Annonces, cachettes, votes</small></button>`
+    orga ? `<button class="tile gold" data-go="tableau"><span>🎩</span><b>Tableau de bord</b><small>Annonces, corbeau, votes</small></button>`
       : `<button class="tile ${nEnig ? 'new' : ''}" data-go="codes"><span>🔎</span><b>Pièces à conviction</b><small>${nEnig ? '🆕 Nouveau témoin !' : nFound + ' / ' + D.codes.length + ' trouvée' + (nFound > 1 ? 's' : '')}</small></button>`,
     `<button class="tile ${t < 3 ? 'wide' : ''}" data-go="calepin"><span>📓</span><b>Mon calepin</b><small>${nCal ? nCal + ' suspect' + (nCal > 1 ? 's' : '') + ' noté' + (nCal > 1 ? 's' : '') : 'Tes notes d\'enquête'}</small></button>`,
     t === 3 ? `<button class="tile gold" data-go="accuser"><span>⚖️</span><b>Accuser</b><small>${LS.get('vote:' + norm(partie()) + ':' + p.nom, null) ? 'Vote enregistré ✓' : 'Qui est le voleur ?'}</small></button>` : ''];
@@ -409,7 +474,9 @@ function nouveautes(t) {
   const G = setup(partie()), p = me();
   const nR = G.rumors[t].filter(r => r.to.includes(p.nom)).length + (p.nom === G.culprit ? fakeRumors(G).filter(r => r.k === t).length : 0);
   const items = [
-    nR ? `🗣️ <b>${nR} nouvelle${nR > 1 ? 's' : ''} rumeur${nR > 1 ? 's' : ''}</b> pour toi` : `🗣️ Pas de nouvelle rumeur pour toi… échange avec les autres !`,
+    nR ? `🗣️ <b>${nR} nouvelle${nR > 1 ? 's' : ''} rumeur${nR > 1 ? 's' : ''}</b> pour toi` : `🗣️ Pas de nouvelle rumeur pour toi…`,
+    `🎧 Une <b>nouvelle écoute</b> : choisis qui espionner, dans « Rumeurs »`,
+    isOrga(p.nom) ? `✉️ Le <b>corbeau</b> a écrit : lis sa lettre à voix haute (Tableau de bord)` : `✉️ ${esc(D.organisateur || 'Le meneur')} va lire une lettre du <b>corbeau</b>…`,
     t === 2 ? `📹 La caméra est moins floue : on devine des couleurs` : `📹 Tu peux maintenant <b>régler la caméra</b> pour une image nette`,
     !isOrga(p.nom) ? `📩 Un nouveau <b>témoignage</b> t'attend dans « Pièces à conviction »` : '',
     t === 3 ? `⚠️ Rumeur : la vidéo aurait été <b>piratée</b> sur certains téléphones… Comparez vos caméras !` : '',
@@ -433,8 +500,9 @@ function tuto(next = hub) {
       📹 <b>Caméra :</b> elle devient plus nette à chaque tour.<br>
       📓 <b>Calepin :</b> note qui tu soupçonnes.<br><br>
       Chaque indice (objet, bruit, trace…) correspond à <b>une seule personne</b>.<br>Enquête quand tu veux : à table, ou en t'éclipsant discrètement.</div>`,
-    `<div class="card"><b>🤝 La règle d'or des rumeurs</b><br>Une rumeur ne se montre <b>qu'en échange d'une autre</b> ! Marchande, bluffe… et méfie-toi : le voleur a de fausses rumeurs.<br><br>
-      <b>📩 Les témoins</b><br>À chaque étape, un témoin te confie <b>ce qu'il a vu</b> : ça mène à un code caché quelque part dans la maison. Trouve-le discrètement, remets-le en place, tape-le dans l'appli.</div>`,
+    `<div class="card"><b>🎧 L'écoute</b><br>À chaque étape, espionne <b>un joueur</b> : tu découvres une de ses rumeurs. Le voleur en a de fausses !<br><br>
+      <b>✉️ Le corbeau</b><br>À chaque étape, ${O} lit une lettre anonyme : trois phrases, <b>un seul mensonge</b>.<br><br>
+      <b>📩 Les témoins</b><br>Leur récit mène à un <b>code caché</b> dans la maison. Trouve-le, remets-le en place, tape-le ici.</div>`,
     `<div class="card"><b>⚖️ La fin</b><br>Au dessert, chacun accuse sur son téléphone, puis annonce <b>à voix haute</b> qui et <b>pourquoi</b> (le mobile) : ${O} note.<br><br>
       🎬 À la fin du repas, tout le monde lance la révélation en même temps… puis ${O} affiche le <b>podium</b>.<br><br>
       😈 Le voleur gagne si la majorité se trompe !</div>
@@ -449,7 +517,9 @@ function calepin() {
   const ETAT = { '': '❔', s: '🔍 Suspect', i: '✔️ Innocent·e' };
   const s = screen(`<h1>📓 Mon calepin</h1>
     <div class="hint">Touche un nom pour le marquer et noter ce que tu sais.</div>
-    <div class="cal" id="cal"></div>${backBtn}`, 'fit');
+    <div class="cal" id="cal"></div>
+    <button class="link" id="corb">✉️ Relire le corbeau</button>${backBtn}`, 'fit');
+  s.querySelector('#corb').onclick = () => { ac(); relireCorbeau(tour()); };
   const render = () => {
     s.querySelector('#cal').innerHTML = D.joueurs.filter(j => j.nom !== p.nom).map(j => { const d = data[j.nom] || {};
       return `<button class="calrow e-${d.e || 'n'}" data-n="${esc(j.nom)}"><b>${esc(j.nom)}</b><i>${ETAT[d.e || '']}</i><small>${d.t ? esc(d.t) : ''}</small></button>`; }).join('');
@@ -476,12 +546,15 @@ function tableau() {
   const t = tour(), P = 'urne:' + norm(partie());
   const s = screen(`<h1>🎩 Tableau de bord</h1><div id="pgr"></div>${backBtn}`, 'fit');
   const ANNONCE = {
-    1: `🥂 <b>À l'apéro</b> : lance la partie avec le code de partie. Chacun regarde l'intro, lit sa fiche… et l'enquête commence !`,
-    2: `🍽️ <b>Quand le plat arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(2)}</b> ! »`,
-    3: `🍰 <b>Quand le dessert arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(3)}</b> ! » Puis, à la fin du repas : les accusations à voix haute, la révélation et le podium.` };
+    1: `🥂 <b>À l'apéro</b> : lance la partie avec le code de partie. Chacun lit sa fiche, puis tu lis la <b>lettre du corbeau</b> (onglet ✉️) !`,
+    2: `🍽️ <b>Quand le plat arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(2)}</b> ! » Puis lis la lettre du corbeau.`,
+    3: `🍰 <b>Quand le dessert arrive</b>, annonce : « Le mot magique est <b class="mot">${motDuTour(3)}</b> ! » Puis lis la dernière lettre. À la fin du repas : les accusations à voix haute, la révélation et le podium.` };
   const pageTour = () => `<div class="small">Le fil rouge de la soirée, étape par étape :</div>
     <div class="clues">${[1, 2, 3].map(k => `<div class="clue ${k === t ? 'bonus' : k < t ? 'done' : ''}">${k < t ? '✓ ' : ''}${ANNONCE[k]}</div>`).join('')}</div>
     <div class="card tip">💡 Pas besoin de minuteur : on enquête quand on veut pendant le repas, en s'éclipsant discrètement de table.</div>`;
+  const pageCorbeau = () => { const L = lettres(setup(partie()));
+    return `<div class="small">📖 À lire à toute la table, à voix haute</div>
+      <div class="card">${lettreHTML(L[t - 1])}</div>${t > 1 ? '<button class="link" id="anc">✉️ Relire les lettres précédentes</button>' : ''}`; };
   const pageCache = () => { const C = LS.get('cache:' + norm(partie()), {});
     return `<div class="small">Coche au fur et à mesure que tu caches (et pense à tout récupérer après la partie !)</div>
       <div class="clues">${[...D.codes.map(c => [c.code, c.ou]), [D.dinde.code, '🦃 La dinde : ' + D.dinde.ou]].map(([code, ou]) =>
@@ -491,11 +564,13 @@ function tableau() {
     return `<div class="small">1. Chacun annonce à voix haute <b>qui</b> il accuse et <b>pourquoi</b> : touche son nom pour noter.<br>2. Après la révélation, coche 🧩 (bon mobile) et 🦃 (dinde retrouvée), puis affiche le podium.</div>
       <div class="urne">${D.joueurs.map(j => { const v = U[j.nom] || {}; return `<button class="clue" data-v="${esc(j.nom)}"><b>${esc(j.nom)}</b> ➜ ${v.qui ? esc(v.qui) : '…'}${v.mob ? ' 🧩' : ''}${v.dinde ? ' 🦃' : ''}</button>`; }).join('')}</div>
       <button class="btn" id="pod">🏆 Afficher le podium</button>`; };
-  const PG = pager(s.querySelector('#pgr'), [pageTour, pageCache, pageVote], { tabs: ['📣 Annonces', '📦 Cachettes', '🗳️ Votes'], swipe: false, start: t === 3 ? 2 : 0, onShow: (k, pg) => {
-    if (k === 1) pg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const C = LS.get('cache:' + norm(partie()), {}); C[b.dataset.c] = !C[b.dataset.c]; LS.set('cache:' + norm(partie()), C); tone(600, 0.04, 'triangle', 0.08);
+  const PG = pager(s.querySelector('#pgr'), [pageTour, pageCorbeau, pageCache, pageVote], { tabs: ['📣 Dire', '✉️ Lettre', '📦 Caches', '🗳️ Votes'], swipe: false, start: LS.get('vuCorb:' + norm(partie()), 0) < t ? (t === 1 ? 0 : 1) : t === 3 ? 3 : 0, onShow: (k, pg) => {
+    if (k === 1) { LS.set('vuCorb:' + norm(partie()), t);
+      const an = pg.querySelector('#anc'); if (an) an.onclick = () => { ac(); relireCorbeau(t - 1); }; }
+    if (k === 2) pg.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const C = LS.get('cache:' + norm(partie()), {}); C[b.dataset.c] = !C[b.dataset.c]; LS.set('cache:' + norm(partie()), C); tone(600, 0.04, 'triangle', 0.08);
       b.classList.toggle('sel', C[b.dataset.c]); b.querySelector('i').textContent = C[b.dataset.c] ? '☑' : '☐'; });
-    if (k === 2 && t === 3) {
-      pg.querySelectorAll('[data-v]').forEach(b => b.onclick = () => noteVote(b.dataset.v, () => PG.show(2)));
+    if (k === 3 && t === 3) {
+      pg.querySelectorAll('[data-v]').forEach(b => b.onclick = () => noteVote(b.dataset.v, () => PG.show(3)));
       pg.querySelector('#pod').onclick = () => confirmBox('Tout le monde a vu sa grande révélation ? On affiche le podium !', () => leave(podium));
     }
   } });
@@ -578,7 +653,7 @@ function fichePages(p, G) {
   if (p.nom === G.culprit) {
     const outils = [
       `<b>Ton alibi de secours :</b> si ${G.lone} jure qu'il·elle était seul·e, réponds : « Tu étais tellement dans ton truc que tu ne m'as pas vu·e ! J'étais resté·e près de l'entrée. » Et décris le lieu (${lieu(G.where[G.lone])}) pour faire vrai.`,
-      `<b>Tes fausses rumeurs :</b> dans ton écran « Rumeurs », certaines rumeurs sont <b>fausses</b> et accusent ${G.faux}. Montre-les comme si on te les avait vraiment glissées à l'oreille.`,
+      `<b>Tes fausses rumeurs :</b> dans ton écran « Rumeurs », certaines rumeurs sont <b>fausses</b> et accusent ${G.faux}. Si quelqu'un te met sur écoute au plat ou au dessert, c'est là-dessus qu'il tombera ! Raconte-les aussi, l'air de rien.`,
       `<b>Tu as piraté la vidéo :</b> sur la moitié des téléphones, la caméra montre les objets de ${G.faux} au lieu des tiens ! Et sur le tien, garde le doigt appuyé <b>une seconde</b> sur l'image pour afficher la fausse version (refais-le pour revenir). Personne ne voit de bouton 😉`,
       `<b>Les pièces à conviction :</b> la n°1 révèle que la dinde est au rez-de-chaussée : si tu la trouves, garde-la pour toi. La n°2 innocente 4 personnes, jamais toi : fais croire que tu l'as trouvée… et que ton nom est dedans !`,
       `<b>Éloigne-les de la dinde :</b> parle du bruit de vaisselle, des pas à l'étage, du lit bizarrement bombé… et si quelqu'un traîne près de la buanderie, trouve-lui vite une autre occupation 😉`,
@@ -623,19 +698,37 @@ function fiche() {
 /* --- Rumeurs --- */
 function rumeurs() {
   setScene('pipi');
+  const nouvelles = LS.get('vuRum:' + norm(partie()) + ':' + me().nom, 0) < tour();
   LS.set('vuRum:' + norm(partie()) + ':' + me().nom, tour());
   const G = setup(partie()), p = me(), t = tour();
   const mine = [1, 2, 3].filter(k => k <= t).flatMap(k => G.rumors[k].filter(r => r.to.includes(p.nom)).map(r => ({ ...r, k })));
   if (p.nom === G.culprit) mine.push(...fakeRumors(G).filter(r => r.k <= t));
   mine.sort((a, b) => a.k - b.k);
   const s = screen(`<h1>🗣️ Les rumeurs</h1>
-    <div class="hint">Ce qu'on t'a glissé à l'oreille… Attention, une rumeur peut être fausse !<span class="small">🤝 Règle d'or : une rumeur ne se montre <b>qu'en échange d'une autre</b> !</span></div>
+    <div class="hint">Ce qu'on t'a glissé à l'oreille… Attention, une rumeur peut être fausse !</div>
     <div id="pgr"></div>${backBtn}`, 'fit');
-  const ks = [1, 2, 3].filter(k => k <= t);
-  pager(s.querySelector('#pgr'), ks.map(k => () => { const rs = mine.filter(r => r.k === k);
+  const ks = [1, 2, 3].filter(k => k <= t), autres = D.joueurs.filter(j => j.nom !== p.nom).map(j => j.nom);
+  const ecoute = () => {
+    const E = LS.get(ecouteKey(), {}), k = ks.find(q => !E[q]);
+    const passees = `<div class="clues bubbles">${ks.filter(q => E[q]).map(q => `<div class="clue"><small>🎧 ${TNOM[q]} · chez ${esc(E[q].qui)}</small>${E[q].txt ? `« ${esc(E[q].txt)} »` : 'Rien de neuf : cette personne en sait autant que toi !'}</div>`).join('')}</div>`;
+    return k ? `<div class="card tip">🎧 <b>Écoute (${TNOM[k]}) :</b> choisis en secret quelqu'un à espionner. Tu découvriras une de ses rumeurs. <b>Une seule par étape.</b></div>
+        <div class="pick">${autres.map(n => `<button class="btn ghost" data-e="${esc(n)}">${esc(n)}</button>`).join('')}</div>${ks.some(q => E[q]) ? '<button class="link" id="passees">🎧 Mes écoutes précédentes</button>' : ''}`
+      : passees + `<div class="small">${t < 3 ? `🔒 Prochaine écoute au ${TOURS[t + 1]}` : 'Tu as utilisé toutes tes écoutes.'}</div>`;
+  };
+  const aFaire = ks.some(k => !LS.get(ecouteKey(), {})[k]);
+  const PG = pager(s.querySelector('#pgr'), [...ks.map(k => () => { const rs = mine.filter(r => r.k === k);
     return `<div class="clues bubbles">${rs.length ? rs.map(r => `<div class="clue">« ${esc(r.txt)} »</div>`).join('')
-      : `<div class="clue">Personne ne t'a rien glissé à l'oreille à ce tour-là…${k === t && t < 3 ? ' De nouvelles rumeurs arrivent au prochain tour.' : ''}</div>`}</div>`; }),
-    { tabs: ks.map(k => TOURS[k]), start: ks.length - 1 });
+      : `<div class="clue">Personne ne t'a rien glissé à l'oreille à ce tour-là…</div>`}</div>`; }), ecoute],
+    { tabs: [...ks.map(k => TNOM[k]), '🎧 Écoute'], start: nouvelles || !aFaire ? ks.length - 1 : ks.length, swipe: false, onShow: (i, pg) => {
+      if (i !== ks.length) return;
+      const an = pg.querySelector('#passees'), E0 = LS.get(ecouteKey(), {});
+      if (an) an.onclick = () => { ac(); infoBox(ks.filter(q => E0[q]).map(q => `<p><b>${TNOM[q]}, chez ${esc(E0[q].qui)} :</b><br>${E0[q].txt ? `« ${esc(E0[q].txt)} »` : 'rien de neuf'}</p>`).join('')); };
+      pg.querySelectorAll('[data-e]').forEach(b => b.onclick = () => confirmBox(`Mettre <b>${esc(b.dataset.e)}</b> sur écoute ? Tu ne pourras plus changer.`, () => {
+        const E = LS.get(ecouteKey(), {}), k = ks.find(q => !E[q]); if (!k) return;
+        E[k] = { qui: b.dataset.e, txt: rumeurEcoutee(G, p.nom, b.dataset.e, k, Object.values(E).map(x => x.txt)) };
+        LS.set(ecouteKey(), E); sfx.pop(); buzz(40); PG.show(ks.length);
+      }));
+    } });
   bindBack(s);
 }
 
@@ -928,7 +1021,9 @@ function reveal() {
        <div class="clues">
         <div class="clue">🍫 Et ${esc(G.faux)} ? Innocent·e… mais pris·e la main dans le foie gras au garde-manger !</div>
         <div class="clue">👶 Et ${esc(D.bebe)} ? Totalement innocente : c'était de la compote de pommes.</div>
-       </div>`]);
+       </div>`,
+      `<div class="place">✉️ Les mensonges du corbeau</div>
+       <div class="clues">${lettres(G).map(L => `<div class="clue"><small>${TOURS[L.k]}</small><br>${esc(L.phrases.find(x => x.faux).txt)}</div>`).join('')}</div>`]);
     s2.querySelector('#back').onclick = () => leave(hub);
   }, 2800);
 }
@@ -954,7 +1049,7 @@ function testPanel() {
   s.querySelector('#back').onclick = () => leave(hub);
 }
 
-if (TEST) window.__dinde = { setup, partie, me };
+if (TEST) window.__dinde = { setup, partie, me, rumeurEcoutee, lettres, norm, motDuTour };
 start();
 if (!navigator.webdriver) installInvite();
 })();

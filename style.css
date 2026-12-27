@@ -451,3 +451,14 @@ textarea { width: 100%; min-height: 96px; resize: none; border: 2px solid rgba(9
 .mobs .btn.sel { background-color: var(--rose); box-shadow: var(--ombre), inset 0 0 0 3px var(--sang); }
 @media (max-height: 760px) { .mobs { gap: 6px; } .mobs .btn { min-height: 38px; font-size: 15px; padding: 5px 10px; } }
 @media (max-height: 760px) { .screen.fit > .card.recap { display: none; } }
+
+/* ---------- Écoute et lettres du corbeau ---------- */
+.tab { white-space: nowrap; }
+.tabs:has(.tab:nth-child(4)) { gap: 4px; }
+.tabs:has(.tab:nth-child(4)) .tab { font-size: 13px; padding: 6px 1px; }
+.lettre { text-align: left; } .lettre + .lettre { margin-top: 14px; padding-top: 12px; border-top: 2px dashed rgba(46, 41, 36, .4); }
+.lettre ol { margin: 0; padding-left: 26px; font-family: var(--machine); font-size: 17px; line-height: 1.4; }
+.lettre li { margin: 8px 0; }
+.lettre p { margin: 10px 0 0; font-size: 18px; } .lettre .sign { text-align: right; font-family: var(--machine); color: var(--sang); }
+.modal .pager { width: 100%; } .modal .page { align-items: stretch; padding-top: 8px; }
+@media (max-height: 760px) { .bubbles { gap: 24px; } .page .bubbles .clue { padding: 9px 16px; } }
